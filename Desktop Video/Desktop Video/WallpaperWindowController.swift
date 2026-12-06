@@ -1,12 +1,7 @@
 import Cocoa
-import ScreenCaptureKit
 
 @MainActor
 final class WallpaperWindowController: NSWindowController {
-    var observations: [NSKeyValueObservation] = []
-    var stream: SCStream?
-    var displayLink: CVDisplayLink?
-    var timers: [Timer] = []
 
     init(window: WallpaperWindow) {
         super.init(window: window)
@@ -18,30 +13,23 @@ final class WallpaperWindowController: NSWindowController {
         fatalError("init(coder:) has not been implemented")
     }
 
+    /// 把壁纸窗口放到指定屏幕。frame 未变时不重设，避免每次切换内容都触发整窗重绘。
+    /// 只在窗口尚未显示（新建 / 首次显示）时置前：每次切换内容都置前会把壁纸窗口抬到
+    /// 同层级的屏保时钟之上，浏览模式下还会盖住普通窗口。
     func start(on screen: NSScreen) {
         guard let window = window as? WallpaperWindow else { return }
-        window.setFrame(screen.frame, display: true)
-        window.orderFrontRegardless()
+        if window.frame != screen.frame {
+            dlog("WallpaperWindowController.start reframe to \(screen.frame)")
+            window.setFrame(screen.frame, display: false)
+        }
+        if !window.isVisible {
+            window.orderFrontRegardless()
+        }
     }
 
+    /// 停止并隐藏壁纸窗口，释放对窗口的引用。
     func stop() {
-        if let stream {
-            stream.stopCapture()
-            self.stream = nil
-        }
-        if let link = displayLink {
-            CVDisplayLinkStop(link)
-            displayLink = nil
-        }
-        timers.forEach { $0.invalidate() }
-        timers.removeAll()
-        observations.forEach { $0.invalidate() }
-        observations.removeAll()
-        NotificationCenter.default.removeObserver(self)
-        if let window = window as? WallpaperWindow {
-            window.contentView?.layer?.sublayers?.forEach { $0.removeFromSuperlayer() }
-            window.orderOut(nil)
-        }
+        window?.orderOut(nil)
         window = nil
     }
 

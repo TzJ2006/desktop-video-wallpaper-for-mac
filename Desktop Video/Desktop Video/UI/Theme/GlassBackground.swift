@@ -2,20 +2,21 @@
 //  GlassBackground.swift
 //  Desktop Video
 //
-//  macOS 26+ 原生 Liquid Glass：使用同一层整窗玻璃，内容区自行延伸至标题栏安全区。
+//  整窗玻璃底层：macOS 26+ 原生 Liquid Glass，旧系统经 GlassCompat 退化为窗口后方模糊。
+//  内容区自行延伸至标题栏安全区。
 //
 
 import SwiftUI
 import AppKit
 
-/// 整窗统一 Liquid Glass 底层；浅色外观叠加白色 tint，避免背景透出后发灰。
+/// 整窗统一玻璃底层（兼容层自动选择原生 Liquid Glass 或系统材质）；浅色外观叠加白色 tint，避免背景透出后发灰。
 private struct WindowGlassBackground: View {
-    @ObservedObject private var themeManager = ThemeManager.shared
+    /// 读取环境中的 token（由 `applyTheme` 按实际生效的明暗注入），保证 tint 与文字明暗一致。
+    @Environment(\.theme) private var theme
 
     var body: some View {
-        Rectangle()
-            .glassEffect(.regular, in: Rectangle())
-            .overlay(themeManager.tokens.windowTint)
+        DVGlassShape(shape: Rectangle(), surface: .window)
+            .overlay(theme.windowTint)
             .ignoresSafeArea()
             .allowsHitTesting(false)
     }

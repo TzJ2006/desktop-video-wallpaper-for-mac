@@ -4,132 +4,96 @@ import ServiceManagement
 struct GeneralSettingsView: View {
     @AppStorage("launchAtLogin")     private var launchAtLogin:     Bool = true
     @AppStorage("selectedLanguage")  private var language:          String = "system"
-    @AppStorage("maxVideoFileSizeInGB") private var maxVideoFileSizeInGB: Double = 1.0
-    @AppStorage("screensaverEnabled") private var screensaverEnabled: Bool = false
-    @AppStorage("screensaverDelayMinutes") private var screensaverDelayMinutes: Double = 5.0
 
     @ObservedObject private var appState = AppState.shared
     @ObservedObject private var themeManager = ThemeManager.shared
+    /// 屏保开关与延迟：写入同一 UserDefaults 键，并经 didSet 实时通知 ScreensaverController
+    @ObservedObject private var screensaverSettings = ScreensaverSettings.shared
 
     @Environment(\.theme) private var theme
 
-    @State private var originalLaunchAtLogin = UserDefaults.standard.bool(forKey: "launchAtLogin")
+    // 语言需要重启才生效：「原始值」用于判断是否真的改变，以及「放弃」时回退。
+    // 屏保开关与延迟由 ScreensaverSettings 实时应用，无需重启。
     @State private var originalLanguage = UserDefaults.standard.string(forKey: "selectedLanguage") ?? "system"
-    @State private var originalMaxVideoFileSizeInGB = UserDefaults.standard.double(forKey: "maxVideoFileSizeInGB")
-    @State private var originalScreensaverEnabled = UserDefaults.standard.bool(forKey: "screensaverEnabled")
-    @State private var originalScreensaverDelayMinutes = UserDefaults.standard.double(forKey: "screensaverDelayMinutes")
 
-    @State private var isReverting = false
-
-    /// 「外观 / 壁纸库排序 / 语言」三个下拉框统一宽度（容纳最长的本地化选项），右对齐。
-    private let menuControlWidth: CGFloat = 200
+    /// 屏保延迟输入框：限制 1–1440 分钟，避免 0 或负数导致屏保立即触发。
+    private static let delayFormatter: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.minimum = 1
+        formatter.maximum = 1440
+        formatter.maximumFractionDigits = 1
+        return formatter
+    }()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             PageHeader(L("General"), subtitle: L("GeneralSubtitle")) {
-                HeaderHelpButton(LocalizedStringKey(L("Common preferences.")))
+                HelpButton(L("Common preferences."))
             }
 
             preferencesCard
-            // 「将壁纸设为屏保」与「视频缓存上限」并排
-            HStack(alignment: .top, spacing: 16) {
-                screensaverCard
-                storageCard
-            }
+            screensaverCard
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .font(.system(size: 15))
     }
 
     // MARK: - 通用偏好
 
+    /// 每项一行：左标题、右控件（开关与下拉框都靠右对齐），行间细分隔线。
     private var preferencesCard: some View {
-        CardSection(title: LocalizedStringKey(L("General")), systemImage: "gearshape") {
-            VStack(spacing: 16) {
-                // 全局静音 与 登录时启动 并排（一排两个）
-                HStack(spacing: 16) {
-                    ToggleRow(
-                        title: LocalizedStringKey(L("GlobalMute")),
-                        value: Binding(
-                            get: { appState.isGlobalMuted },
-                            set: { desktop_videoApp.applyGlobalMute($0) }
-                        )
-                    )
-
-                    ToggleRow(title: LocalizedStringKey(L("Launch at login")), value: Binding(
-                        get: { launchAtLogin },
-                        set: {
-                            launchAtLogin = $0
-                            if #available(macOS 13.0, *) {
-                                do {
-                                    if launchAtLogin {
-                                        try SMAppService.mainApp.register()
-                                    } else {
-                                        try SMAppService.mainApp.unregister()
-                                    }
-                                } catch { /* present alert in real app */ }
-                            }
-                        }
+        CardSection(title: L("General"), systemImage: "gearshape") {
+            VStack(spacing: 0) {
+                settingRow(L("GlobalMute")) {
+                    rowSwitch(L("GlobalMute"), isOn: Binding(
+                        get: { appState.isGlobalMuted },
+                        set: { desktop_videoApp.applyGlobalMute($0) }
                     ))
-                    .onChange(of: launchAtLogin) { newValue in
-                        guard !isReverting else { isReverting = false; return }
-                        dlog("launchAtLogin changed to \(newValue), restart required")
-                        let previous = originalLaunchAtLogin
-                        desktop_videoApp.showRestartAlert {
-                            originalLaunchAtLogin = newValue
-                        } onDiscard: {
-                            isReverting = true
-                            launchAtLogin = previous
-                            if #available(macOS 13.0, *) {
-                                do {
-                                    if previous {
-                                        try SMAppService.mainApp.register()
-                                    } else {
-                                        try SMAppService.mainApp.unregister()
-                                    }
-                                } catch { /* present alert in real app */ }
-                            }
+                }
+                rowDivider
+                // 登录时启动即时生效（SMAppService），无需重启；开关显示系统中的真实注册状态
+                settingRow(L("Launch at login")) {
+                    rowSwitch(L("Launch at login"), isOn: Binding(
+                        get: { launchAtLogin },
+                        set: { setLaunchAtLogin($0) }
+                    ))
+                }
+                .onAppear(perform: syncLaunchAtLoginStatus)
+                rowDivider
+                // 外观：跟随系统 / 浅色 / 深色，实时生效，无需重启
+                settingRow(L("Appearance")) {
+                    menuPicker(L("Appearance"), selection: $themeManager.current) {
+                        ForEach(AppTheme.allCases) { mode in
+                            Text(verbatim: mode.displayName).tag(mode)
                         }
                     }
                 }
-
-                Divider()
-
-                // 外观：跟随系统 / 浅色 / 深色，实时生效，无需重启
-                settingRow(L("Appearance")) {
-                    CenteredMenuPicker(
-                        selection: $themeManager.current,
-                        options: AppTheme.allCases.map { MenuOption(value: $0, title: $0.displayName) },
-                        width: menuControlWidth
-                    )
-                }
-
+                rowDivider
                 settingRow(L("LibrarySortOrder")) {
-                    CenteredMenuPicker(
-                        selection: Binding(
-                            get: { appState.librarySortOrder },
-                            set: { appState.librarySortOrder = $0 }
-                        ),
-                        options: AppState.LibrarySortOrder.allCases.map { MenuOption(value: $0, title: $0.description) },
-                        width: menuControlWidth
-                    )
+                    menuPicker(L("LibrarySortOrder"), selection: Binding(
+                        get: { appState.librarySortOrder },
+                        set: { appState.librarySortOrder = $0 }
+                    )) {
+                        ForEach(AppState.LibrarySortOrder.allCases) { order in
+                            Text(verbatim: order.description).tag(order)
+                        }
+                    }
                 }
-
+                rowDivider
                 settingRow(L("Language")) {
-                    CenteredMenuPicker(
-                        selection: $language,
-                        options: SupportedLanguage.allCases.map { MenuOption(value: $0.rawValue, title: $0.displayName) },
-                        width: menuControlWidth
-                    )
+                    menuPicker(L("Language"), selection: $language) {
+                        ForEach(SupportedLanguage.allCases, id: \.rawValue) { lang in
+                            Text(verbatim: lang.displayName).tag(lang.rawValue)
+                        }
+                    }
                 }
-                .onChange(of: language) { newValue in
-                    guard !isReverting else { isReverting = false; return }
+                .onChange(of: language) { _, newValue in
+                    guard newValue != originalLanguage else { return }
                     dlog("language changed to \(newValue), restart required")
                     let previous = originalLanguage
                     desktop_videoApp.showRestartAlert {
                         originalLanguage = newValue
                     } onDiscard: {
-                        isReverting = true
                         language = previous
                     }
                 }
@@ -139,85 +103,98 @@ struct GeneralSettingsView: View {
 
     // MARK: - 屏幕保护
 
+    /// 与上面同样的行样式：先是开关行，再是「空闲多久后开始」行（关闭时禁用）。
     private var screensaverCard: some View {
-        CardSection(
-            title: LocalizedStringKey(L("ScreenSaverTitle")),
-            systemImage: "moon.stars",
-            trailing: {
-                Toggle("", isOn: $screensaverEnabled)
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .onChange(of: screensaverEnabled) { newValue in
-                        guard !isReverting else { isReverting = false; return }
-                        dlog("screensaverEnabled changed to \(newValue), restart required")
-                        let previous = originalScreensaverEnabled
-                        desktop_videoApp.showRestartAlert {
-                            originalScreensaverEnabled = newValue
-                        } onDiscard: {
-                            isReverting = true
-                            screensaverEnabled = previous
-                        }
-                    }
-            }
-        ) {
-            settingRow(L("ScreenSaverDelay")) {
-                HStack(spacing: 6) {
-                    TextField("5", value: $screensaverDelayMinutes, formatter: NumberFormatter())
-                        .frame(width: 50)
-                        .textFieldStyle(.roundedBorder)
-                    Text(L("MinutetoSaver")).font(.system(size: 13)).foregroundStyle(theme.secondaryText)
+        CardSection(title: L("ScreenSaverTitle"), systemImage: "moon.stars") {
+            VStack(spacing: 0) {
+                settingRow(L("ScreenSaverEnable")) {
+                    rowSwitch(L("ScreenSaverEnable"), isOn: $screensaverSettings.isEnabled)
                 }
-            }
-            .disabled(!screensaverEnabled)
-            .onChange(of: screensaverDelayMinutes) { newValue in
-                guard !isReverting else { isReverting = false; return }
-                dlog("screensaverDelayMinutes changed to \(newValue), restart required")
-                let previous = originalScreensaverDelayMinutes
-                desktop_videoApp.showRestartAlert {
-                    originalScreensaverDelayMinutes = newValue
-                } onDiscard: {
-                    isReverting = true
-                    screensaverDelayMinutes = previous
+                rowDivider
+                settingRow(L("ScreenSaverDelay")) {
+                    HStack(spacing: 6) {
+                        TextField("15", value: $screensaverSettings.delayMinutes, formatter: Self.delayFormatter)
+                            .frame(width: 50)
+                            .textFieldStyle(.roundedBorder)
+                            .multilineTextAlignment(.trailing)
+                            .accessibilityLabel(L("ScreenSaverDelay"))
+                        Text(verbatim: L("MinutetoSaver"))
+                            .foregroundStyle(theme.secondaryText)
+                    }
+                }
+                .disabled(!screensaverSettings.isEnabled)
+                .opacity(screensaverSettings.isEnabled ? 1 : 0.5)
+                .onChange(of: screensaverSettings.delayMinutes) { _, newValue in
+                    // 实时生效（ScreensaverSettings 通知屏保控制器重排计时器）；兜底防止写入小于 1 分钟的值
+                    if newValue < 1 { screensaverSettings.delayMinutes = 1 }
+                    dlog("screensaverDelayMinutes changed to \(newValue)")
                 }
             }
         }
     }
 
-    // MARK: - 存储
+    // MARK: - 登录时启动
 
-    private var storageCard: some View {
-        CardSection(title: LocalizedStringKey(L("Max video cache (GB)")), systemImage: "internaldrive") {
-            // 卡片标题已说明含义，此处只放右对齐的输入框，避免半宽并排时标题重复。
-            HStack(spacing: 6) {
-                Spacer()
-                TextField("1.0", value: $maxVideoFileSizeInGB, formatter: NumberFormatter())
-                    .frame(width: 70)
-                    .textFieldStyle(.roundedBorder)
-                    .onChange(of: maxVideoFileSizeInGB) { newValue in
-                        guard !isReverting else { isReverting = false; return }
-                        dlog("maxVideoFileSizeInGB changed to \(newValue), restart required")
-                        let previous = originalMaxVideoFileSizeInGB
-                        desktop_videoApp.showRestartAlert {
-                            originalMaxVideoFileSizeInGB = newValue
-                        } onDiscard: {
-                            isReverting = true
-                            maxVideoFileSizeInGB = previous
-                        }
-                    }
-                Text("GB").font(.system(size: 13)).foregroundStyle(theme.secondaryText)
+    /// 注册 / 注销登录项；失败时回退开关并记录日志（不再提示重启）。
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
             }
+            launchAtLogin = enabled
+            dlog("launchAtLogin set to \(enabled)")
+        } catch {
+            errorLog("launchAtLogin \(enabled ? "register" : "unregister") failed: \(error.localizedDescription)")
+            syncLaunchAtLoginStatus()
         }
     }
 
-    // MARK: - 行布局
+    /// 用系统中的真实登录项状态刷新开关（而非假定的默认值）。
+    private func syncLaunchAtLoginStatus() {
+        let status = SMAppService.mainApp.status
+        let enabled = (status == .enabled || status == .requiresApproval)
+        if launchAtLogin != enabled { launchAtLogin = enabled }
+        dlog("launchAtLogin status=\(status.rawValue) enabled=\(enabled)")
+    }
+
+    // MARK: - 行布局（与壁纸页一致：13pt 文字、小号开关）
+
+    private var rowDivider: some View { Divider() }
+
+    /// 行右侧的小号开关（标题在行左侧，这里只为辅助功能提供名称）。
+    private func rowSwitch(_ title: String, isOn: Binding<Bool>) -> some View {
+        Toggle(title, isOn: isOn)
+            .labelsHidden()
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .accessibilityLabel(title)
+    }
+
+    /// 行右侧的原生下拉框：按内容定宽并靠右，各行右边缘对齐。
+    private func menuPicker<Value: Hashable, Options: View>(
+        _ title: String, selection: Binding<Value>, @ViewBuilder options: () -> Options
+    ) -> some View {
+        Picker(title, selection: selection, content: options)
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
+            .accessibilityLabel(title)
+    }
 
     /// 统一的「左标题 + 右控件」设置行。
     private func settingRow<Control: View>(_ title: String, @ViewBuilder control: () -> Control) -> some View {
-        HStack {
-            Text(title)
-                .fixedSize(horizontal: false, vertical: true)   // 半宽并排时换行而非截断
+        HStack(spacing: 8) {
+            Text(verbatim: title)
+                .font(.system(size: 13))
+                .foregroundStyle(theme.primaryText)
+                .fixedSize(horizontal: false, vertical: true)   // 放不下时换行而非截断
             Spacer(minLength: 8)
             control()
         }
+        .font(.system(size: 13))
+        .frame(minHeight: 24)
+        .padding(.vertical, 8)
     }
 }

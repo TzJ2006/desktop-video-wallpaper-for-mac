@@ -7,14 +7,7 @@
 	objects = {
 
 /* Begin PBXContainerItemProxy section */
-		25818D892E4DBC1800422FA8 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 25818D722E4DBC1700422FA8 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 25818D792E4DBC1700422FA8;
-			remoteInfo = "Desktop Video";
-		};
-		25818D932E4DBC1800422FA8 /* PBXContainerItemProxy */ = {
+		25818DB82E4DBC1800422FA8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 25818D722E4DBC1700422FA8 /* Project object */;
 			proxyType = 1;
@@ -25,14 +18,18 @@
 
 /* Begin PBXFileReference section */
 		25818D7A2E4DBC1700422FA8 /* Desktop Video.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Desktop Video.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		25818D882E4DBC1800422FA8 /* Desktop VideoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Desktop VideoTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		25818D922E4DBC1800422FA8 /* Desktop VideoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Desktop VideoUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		25818DB12E4DBC1800422FA8 /* Desktop VideoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Desktop VideoTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		25818D7C2E4DBC1700422FA8 /* Desktop Video */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "Desktop Video";
+			sourceTree = "<group>";
+		};
+		25818DB22E4DBC1800422FA8 /* Desktop VideoTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Desktop VideoTests";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -45,14 +42,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		25818D852E4DBC1800422FA8 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		25818D8F2E4DBC1800422FA8 /* Frameworks */ = {
+		25818DB42E4DBC1800422FA8 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -66,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				25818D7C2E4DBC1700422FA8 /* Desktop Video */,
+				25818DB22E4DBC1800422FA8 /* Desktop VideoTests */,
 				25818D7B2E4DBC1700422FA8 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -74,8 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				25818D7A2E4DBC1700422FA8 /* Desktop Video.app */,
-				25818D882E4DBC1800422FA8 /* Desktop VideoTests.xctest */,
-				25818D922E4DBC1800422FA8 /* Desktop VideoUITests.xctest */,
+				25818DB12E4DBC1800422FA8 /* Desktop VideoTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -106,45 +96,28 @@
 			productReference = 25818D7A2E4DBC1700422FA8 /* Desktop Video.app */;
 			productType = "com.apple.product-type.application";
 		};
-		25818D872E4DBC1800422FA8 /* Desktop VideoTests */ = {
+		25818DB62E4DBC1800422FA8 /* Desktop VideoTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 25818D9F2E4DBC1800422FA8 /* Build configuration list for PBXNativeTarget "Desktop VideoTests" */;
+			buildConfigurationList = 25818DB92E4DBC1800422FA8 /* Build configuration list for PBXNativeTarget "Desktop VideoTests" */;
 			buildPhases = (
-				25818D842E4DBC1800422FA8 /* Sources */,
-				25818D852E4DBC1800422FA8 /* Frameworks */,
-				25818D862E4DBC1800422FA8 /* Resources */,
+				25818DB32E4DBC1800422FA8 /* Sources */,
+				25818DB42E4DBC1800422FA8 /* Frameworks */,
+				25818DB52E4DBC1800422FA8 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				25818D8A2E4DBC1800422FA8 /* PBXTargetDependency */,
+				25818DB72E4DBC1800422FA8 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				25818DB22E4DBC1800422FA8 /* Desktop VideoTests */,
 			);
 			name = "Desktop VideoTests";
 			packageProductDependencies = (
 			);
 			productName = "Desktop VideoTests";
-			productReference = 25818D882E4DBC1800422FA8 /* Desktop VideoTests.xctest */;
+			productReference = 25818DB12E4DBC1800422FA8 /* Desktop VideoTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		25818D912E4DBC1800422FA8 /* Desktop VideoUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 25818DA22E4DBC1800422FA8 /* Build configuration list for PBXNativeTarget "Desktop VideoUITests" */;
-			buildPhases = (
-				25818D8E2E4DBC1800422FA8 /* Sources */,
-				25818D8F2E4DBC1800422FA8 /* Frameworks */,
-				25818D902E4DBC1800422FA8 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				25818D942E4DBC1800422FA8 /* PBXTargetDependency */,
-			);
-			name = "Desktop VideoUITests";
-			packageProductDependencies = (
-			);
-			productName = "Desktop VideoUITests";
-			productReference = 25818D922E4DBC1800422FA8 /* Desktop VideoUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -159,12 +132,8 @@
 					25818D792E4DBC1700422FA8 = {
 						CreatedOnToolsVersion = 16.4;
 					};
-					25818D872E4DBC1800422FA8 = {
-						CreatedOnToolsVersion = 16.4;
-						TestTargetID = 25818D792E4DBC1700422FA8;
-					};
-					25818D912E4DBC1800422FA8 = {
-						CreatedOnToolsVersion = 16.4;
+					25818DB62E4DBC1800422FA8 = {
+						CreatedOnToolsVersion = 26.0;
 						TestTargetID = 25818D792E4DBC1700422FA8;
 					};
 				};
@@ -184,8 +153,7 @@
 			projectRoot = "";
 			targets = (
 				25818D792E4DBC1700422FA8 /* Desktop Video */,
-				25818D872E4DBC1800422FA8 /* Desktop VideoTests */,
-				25818D912E4DBC1800422FA8 /* Desktop VideoUITests */,
+				25818DB62E4DBC1800422FA8 /* Desktop VideoTests */,
 			);
 		};
 /* End PBXProject section */
@@ -198,14 +166,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		25818D862E4DBC1800422FA8 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		25818D902E4DBC1800422FA8 /* Resources */ = {
+		25818DB52E4DBC1800422FA8 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -226,9 +187,9 @@
 			name = "Update Build Number";
 			outputPaths = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
+			runOnlyForDeploymentPostprocessing = 1;
 			shellPath = /bin/sh;
-			shellScript = "# 自动将 Build Number 更新为当前日期 (YYYYMMDD)\nBUILD_NUMBER=$(date +%Y%m%d)\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD_NUMBER\" \"${BUILT_PRODUCTS_DIR}/${INFOPLIST_PATH}\"\n";
+			shellScript = "# 仅在 Archive（install 构建）时运行：把 Build Number 设为当前日期+时间 (YYYYMMDD.HHMM)\n# 同一天的多次发布也能得到不同且递增的 CFBundleVersion；日常增量构建不再改写 Info.plist、不再触发重签名\nBUILD_NUMBER=$(date +%Y%m%d.%H%M)\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD_NUMBER\" \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -240,14 +201,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		25818D842E4DBC1800422FA8 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		25818D8E2E4DBC1800422FA8 /* Sources */ = {
+		25818DB32E4DBC1800422FA8 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -257,15 +211,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		25818D8A2E4DBC1800422FA8 /* PBXTargetDependency */ = {
+		25818DB72E4DBC1800422FA8 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 25818D792E4DBC1700422FA8 /* Desktop Video */;
-			targetProxy = 25818D892E4DBC1800422FA8 /* PBXContainerItemProxy */;
-		};
-		25818D942E4DBC1800422FA8 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 25818D792E4DBC1700422FA8 /* Desktop Video */;
-			targetProxy = 25818D932E4DBC1800422FA8 /* PBXContainerItemProxy */;
+			targetProxy = 25818DB82E4DBC1800422FA8 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -325,7 +274,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -385,9 +334,10 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -411,6 +361,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Desktop Video";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.video";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -418,8 +369,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = "5.0 Preview 0616";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "TzJ.Desktop-Video";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -445,6 +396,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Desktop Video";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.video";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -452,8 +404,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = "5.0 Preview 0616";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "TzJ.Desktop-Video";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -462,16 +414,17 @@
 			};
 			name = Release;
 		};
-		25818DA02E4DBC1800422FA8 /* Debug */ = {
+		25818DBA2E4DBC1800422FA8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 2R958J3YT6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "TzJ.Desktop-VideoTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -481,56 +434,23 @@
 			};
 			name = Debug;
 		};
-		25818DA12E4DBC1800422FA8 /* Release */ = {
+		25818DBB2E4DBC1800422FA8 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 2R958J3YT6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "TzJ.Desktop-VideoTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Desktop Video.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Desktop Video";
-			};
-			name = Release;
-		};
-		25818DA32E4DBC1800422FA8 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = 2R958J3YT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "TzJ.Desktop-VideoUITests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = "Desktop Video";
-			};
-			name = Debug;
-		};
-		25818DA42E4DBC1800422FA8 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = 2R958J3YT6;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "TzJ.Desktop-VideoUITests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = "Desktop Video";
 			};
 			name = Release;
 		};
@@ -555,20 +475,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		25818D9F2E4DBC1800422FA8 /* Build configuration list for PBXNativeTarget "Desktop VideoTests" */ = {
+		25818DB92E4DBC1800422FA8 /* Build configuration list for PBXNativeTarget "Desktop VideoTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				25818DA02E4DBC1800422FA8 /* Debug */,
-				25818DA12E4DBC1800422FA8 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		25818DA22E4DBC1800422FA8 /* Build configuration list for PBXNativeTarget "Desktop VideoUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				25818DA32E4DBC1800422FA8 /* Debug */,
-				25818DA42E4DBC1800422FA8 /* Release */,
+				25818DBA2E4DBC1800422FA8 /* Debug */,
+				25818DBB2E4DBC1800422FA8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

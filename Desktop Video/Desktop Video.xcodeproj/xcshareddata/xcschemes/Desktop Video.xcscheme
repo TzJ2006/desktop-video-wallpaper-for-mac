@@ -32,23 +32,12 @@
       <Testables>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES">
+            parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "25818D872E4DBC1800422FA8"
+               BlueprintIdentifier = "25818DB62E4DBC1800422FA8"
                BuildableName = "Desktop VideoTests.xctest"
                BlueprintName = "Desktop VideoTests"
-               ReferencedContainer = "container:Desktop Video.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "25818D912E4DBC1800422FA8"
-               BuildableName = "Desktop VideoUITests.xctest"
-               BlueprintName = "Desktop VideoUITests"
                ReferencedContainer = "container:Desktop Video.xcodeproj">
             </BuildableReference>
          </TestableReference>
