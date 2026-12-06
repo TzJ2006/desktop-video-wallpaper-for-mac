@@ -18,7 +18,7 @@ Set videos, images, GIFs and web pages as your Mac desktop wallpaper — per dis
 
 </div>
 
-<img width="1920" alt="Desktop Video Wallpaper playing a video wallpaper on the macOS desktop" src="https://github.com/user-attachments/assets/610241f3-57d7-49dd-ba7d-373ca5299646" />
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 main window: wallpaper preview, playback mode, slideshow and wallpaper library" src="statics/screenshots/wallpaper-page.jpg" /></p>
 
 ## What is it?
 
@@ -46,6 +46,8 @@ If you are looking for a video wallpaper / dynamic wallpaper / animated wallpape
 - 🔒 **Private by design** — sandboxed, read-only access to the files you pick, runs entirely offline (the network is used only for web wallpapers you add)
 
 > Some of the features above (web wallpapers, slideshow, library, the Liquid Glass redesign) arrive with **5.0**, currently available as a [preview release](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases).
+
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 General settings: global mute, launch at login, appearance, language and screen saver" src="statics/screenshots/general-page.jpg" /></p>
 
 ## Install
 
