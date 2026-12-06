@@ -18,6 +18,8 @@ Jump to · 跳转： [5.0 Preview](#version-50-preview-1206-2026-12-06) · [4.1]
 - Multiple displays: the Wallpaper page now has a display tab bar (Overview + one tab per display); Overview lists each display's wallpaper and state and hosts "pause all when any screen is covered" and "Sync same videos"; a display can follow another one, mirroring its wallpaper, playback mode, slideshow and queue, and scale (volume and manual pause stay independent)
 - 文档：重写 README（英文为主，中文版移至 `README.zh-CN.md`，原 `README-EN.md` 删除），补全 5.0 的功能、系统要求、常见问题与从源码构建的说明，并修正指向旧仓库名的链接；更新日志加上简介与版本跳转；`SECURITY.md` 的系统版本表改为实际支持范围
 - Docs: rewrite the README (English is now the main one, Chinese moved to `README.zh-CN.md`, the old `README-EN.md` removed) with the 5.0 feature set, requirements, an FAQ and build-from-source steps, and fix links that pointed at the old repository name; the change log gains an intro and version jump links; the macOS table in `SECURITY.md` now states the actual supported range
+- 文档：README 的界面截图换成 5.0 新界面（壁纸页与通用页，存放在 `statics/screenshots/`）
+- Docs: replace the README screenshots with the 5.0 interface (Wallpaper and General pages, stored in `statics/screenshots/`)
 - 窗口失去焦点时保持玻璃外观，不再换成纯色（深色外观下界面会突然变黑）；只有开启「减少透明度」时才使用纯色表面
 - Keep the glass look when the window loses focus instead of switching to a flat fill (which made the whole UI turn black in dark mode); the flat surface is now used only with Reduce Transparency
 - 「播放」页并入「壁纸」页：播放模式与自动连播成为壁纸页上两条默认收起的折叠栏，侧边栏减为壁纸 / 历史记录 / 通用三项；最小窗口下首屏即可看到壁纸库第一排
