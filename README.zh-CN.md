@@ -18,7 +18,7 @@
 
 </div>
 
-<img width="1920" alt="Desktop Video Wallpaper 在 macOS 桌面上播放视频壁纸" src="https://github.com/user-attachments/assets/610241f3-57d7-49dd-ba7d-373ca5299646" />
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 主窗口：壁纸预览、播放模式、自动连播与壁纸库" src="statics/screenshots/wallpaper-page.jpg" /></p>
 
 ## 这是什么？
 
@@ -46,6 +46,8 @@
 - 🔒 **隐私优先** —— 沙盒运行，对你选择的文件只有只读权限，完全离线（只有你添加的网页壁纸会联网）
 
 > 上面的部分功能（网页壁纸、自动连播、壁纸库、Liquid Glass 新界面）随 **5.0** 提供，目前可下载[预览版](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases)。
+
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 通用设置：全局静音、开机自启动、外观、语言与屏幕保护程序" src="statics/screenshots/general-page.jpg" /></p>
 
 ## 安装
 
