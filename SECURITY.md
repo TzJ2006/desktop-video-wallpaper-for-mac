@@ -7,11 +7,10 @@
 | < 4.0       | ❌        |
 | 4.0+        | ✅        |
 
-| MacOS Version | Supported        |
-| ------------- | ---------------- |
-| > 12.0        | ❌               |
-| > 12.5        | ✅               |
-| > 26.0        | 👍🏻 Recommended |
+| App Version | macOS            |
+| ----------- | ---------------- |
+| 4.x         | 12.4 or later    |
+| 5.0         | 14.0 or later (26 recommended) |
 
 ## Reporting a Vulnerability
 

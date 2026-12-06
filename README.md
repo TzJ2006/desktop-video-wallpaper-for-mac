@@ -1,70 +1,117 @@
+<div align="center">
+
+<img src="statics/icon.png" width="128" alt="Desktop Video Wallpaper app icon" />
+
 # Desktop Video Wallpaper
 
-[Readme of English Version](https://github.com/TzJ2006/desktop-video/blob/main/README-EN.md)
+**A free, open-source live wallpaper app for macOS.**
+Set videos, images, GIFs and web pages as your Mac desktop wallpaper — per display, fully offline.
 
-**Desktop Video Wallpaper** 是一款 macOS 上运行的轻量级动态壁纸应用。应用完全本地运行，不涉及任何数据上传或云端交换，保障隐私与安全。
+[![Latest release](https://img.shields.io/github/v/release/TzJ2006/desktop-video-wallpaper-for-mac?label=release)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/TzJ2006/desktop-video-wallpaper-for-mac/total)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases)
+[![Stars](https://img.shields.io/github/stars/TzJ2006/desktop-video-wallpaper-for-mac?style=flat)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/stargazers)
+![Platform](https://img.shields.io/badge/platform-macOS-blue)
+![Swift](https://img.shields.io/badge/Swift-SwiftUI-orange)
+[![License](https://img.shields.io/github/license/TzJ2006/desktop-video-wallpaper-for-mac)](LICENSE)
 
-想知道最近更新了什么？来看看这个吧：
-[Change Log](https://github.com/TzJ2006/desktop-video-for-mac/blob/main/ChangeLog.md)
+**English** · [简体中文](README.zh-CN.md) · [Download](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/latest) · [Change Log](ChangeLog.md)
 
-## 🌟 功能特点
+</div>
 
-- 🎬 **多显示器支持**：为每个显示器分别设置动态壁纸
-- 🔊 **音量调节**：支持视频播放音量调节
-- 🔁 **视频/图片支持**：支持本地视频与图片作为壁纸
-- 🔄 **开机自启动**：系统启动时自动运行应用
-- 🧭 **可选菜单栏/Dock 图标显示**：自由切换显示位置
-- 🖥 **拉伸适配**：自动拉伸填满整个屏幕
-- 🖥 **支持 HDR**: 为 HDR 视频提供最原本的体验
-- 🖥 **多屏幕视频同步**：可自动同步当前壁纸到其他所有屏幕
-- 🔠 **多语言支持**：可以自动切换语言, 也可以手动切换
-- 🔋 **自动暂停**：减少电量消耗
-- 🔋 **屏幕保护程序**: 赏心悦目
-- 📺 **屏幕 UUID 绑定**：保证显示器变化后壁纸不会错位
-- 💫 **自动检测黑屏并恢复**：若壁纸窗口异常消失将自动重载
-- 🌙 **手动启动屏保**：可在菜单栏快速触发屏幕保护
+<img width="1920" alt="Desktop Video Wallpaper playing a video wallpaper on the macOS desktop" src="https://github.com/user-attachments/assets/610241f3-57d7-49dd-ba7d-373ca5299646" />
 
-## 🛠 技术栈
+## What is it?
 
-- Swift
-- SwiftUI
-- AVFoundation
+**Desktop Video Wallpaper** turns any local video (MP4, MOV, HDR…), image, animated GIF or web page into a live wallpaper on macOS. It is a lightweight native app written in Swift and SwiftUI — no Electron, no account, no telemetry, no cloud. Everything stays on your Mac.
 
-## 📦 安装方式
+If you are looking for a video wallpaper / dynamic wallpaper / animated wallpaper app for Mac, or an open-source alternative to Wallpaper Engine on macOS, this is it.
 
-请前往 [GitHub Releases](https://github.com/TzJ2006/desktop-video/releases/latest) 下载最新版本的 `.dmg` 安装包，双击安装即可使用。
+## Features
 
-## 🚀 使用方法
+- 🎬 **Video wallpapers** — loop any local video as your desktop background, streamed straight from the file with low memory use; HDR video is supported
+- 🖼 **Image and GIF wallpapers** — still images and animated images
+- 🌐 **Web wallpapers** — use any web page or HTML animation as a wallpaper, with a browse mode to interact with it
+- 🖥 **Multi-monitor** — a different wallpaper, volume and scale mode for each display; wallpapers follow the display when you unplug and reconnect it
+- 🔁 **Slideshow** — play through your wallpaper library automatically, in order or shuffled, independently on each screen
+- 📚 **Wallpaper library and history** — import files or whole folders, then switch wallpapers with one click
+- 🔋 **Smart auto-pause** — pauses when the desktop is covered by windows, in Low Power Mode, when the Mac runs hot, and while the screen is locked or asleep
+- 🌙 **Screensaver** — use your live wallpaper as a screensaver with a clock, started when idle or from the menu bar
+- 🔊 **Audio control** — per-display volume, plus a global mute
+- 📐 **Scale modes** — fill, fit to screen, or a custom zoom percentage
+- 🔄 **Sync across displays** — align the same video on several screens
+- 🎛 **Mini controller and menu bar item** — play/pause, next and volume without opening the main window
+- 🪟 **Liquid Glass design** — native look on macOS 26 Tahoe, with automatic fallbacks on macOS 14 and 15; light and dark appearance
+- 🚀 **Launch at login**
+- 🌍 **Languages** — English, 简体中文, 繁體中文, Français, Español
+- 🔒 **Private by design** — sandboxed, read-only access to the files you pick, runs entirely offline (the network is used only for web wallpapers you add)
 
-1. 打开 Desktop Video Wallpaper 应用
-2. 选择想要设置壁纸的显示器
-3. 点击 **选择视频或图片**
-4. 选择本地媒体文件，即可设置为桌面壁纸
+> Some of the features above (web wallpapers, slideshow, library, the Liquid Glass redesign) arrive with **5.0**, currently available as a [preview release](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases).
 
-## 🖼 Demo 示例
+## Install
 
-Demo可以在[Demo文件夹](https://github.com/TzJ2006/desktop-video/tree/main/demos)下载
+1. Download the latest `.dmg` from [**Releases**](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/latest).
+2. Open it and drag **Desktop Video** into **Applications**.
+3. Launch the app.
 
-<img width="1920" alt="image" src="https://github.com/user-attachments/assets/610241f3-57d7-49dd-ba7d-373ca5299646" />
+If macOS says the app cannot be opened because it is from an unidentified developer, open **System Settings → Privacy & Security** and click **Open Anyway**.
 
-![2025-04-25-01-49-49](https://github.com/user-attachments/assets/39f8555f-e311-47ed-8d0c-00a610b10b22)
+### Requirements
 
-## 🔘 全局设置按钮
+| Version | macOS | Mac |
+| --- | --- | --- |
+| 5.0 (preview) | macOS 14 Sonoma or later | Apple Silicon and Intel (universal) |
+| 4.1 (stable) | macOS 12.4 or later | Apple Silicon and Intel |
 
-部分设置可以在这里找到：
+## Usage
 
-<img width="597" alt="WechatIMG19" src="https://github.com/user-attachments/assets/0531273f-b70a-4b9a-bf89-304cb631491a" />
+1. Open **Desktop Video Wallpaper**.
+2. Pick the display you want to change.
+3. Click **Choose files or folders** and select a video or image — it becomes your wallpaper right away. Folders are imported into the library in bulk.
+4. Optional: turn on **Slideshow**, choose a **playback mode**, or enable the **screensaver** in General.
 
-*注：由于 MacOS 固定了操作逻辑，这些设置只有当 Docker 图标显示的时候可以更改*
+Sample media to try is in the [`demos`](demos) folder.
 
-## 🔮 未来计划
+![Desktop Video Wallpaper demo: a video wallpaper running behind macOS windows](https://github.com/user-attachments/assets/39f8555f-e311-47ed-8d0c-00a610b10b22)
 
-- ⏰ 定时自动更换壁纸
-- 🌄 接入在线壁纸库
-- 🪟 更多窗口缩放体验
-- 🐞 多视频流性能优化
-- 🎥 视频用法演示
+## FAQ
 
-## 📄 许可证
+**How do I set a video as my wallpaper on a Mac?**
+Install the app, choose your display, and pick a video file. It keeps playing as the desktop background and is restored after every restart if you enable *Launch at login*.
 
-GNU GENERAL PUBLIC Version 3 License © 2025 Zijia Tang
+**Does a live wallpaper drain the battery?**
+The default *Automatic* mode pauses playback whenever the desktop is covered by other windows, and pauses more aggressively in Low Power Mode or under thermal pressure. Playback always pauses while the display sleeps or the screen is locked.
+
+**Does it work with multiple monitors and Spaces?**
+Yes. Each display has its own wallpaper and settings, and the wallpaper is shown on all Spaces.
+
+**Does it upload anything?**
+No. There is no account, analytics or cloud sync. Files are read locally and never modified.
+
+**Which formats are supported?**
+Anything macOS can play or decode natively — e.g. MP4, MOV and M4V video (including HDR), and JPEG, PNG, HEIC and GIF images.
+
+## Build from source
+
+Requires Xcode with the macOS 14+ SDK.
+
+```bash
+git clone https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
+cd desktop-video-wallpaper-for-mac
+xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS" build
+```
+
+Built with Swift, SwiftUI, AVFoundation and WebKit. See [AGENTS.md](AGENTS.md) for contribution notes.
+
+## Roadmap
+
+- Online wallpaper gallery
+- More performance work for many simultaneous video streams
+- Video walkthrough
+
+## Feedback
+
+Bug reports and feature requests are welcome in [Issues](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/issues) and [Discussions](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/discussions). If the app is useful to you, a ⭐ helps other people find it.
+
+## License
+
+[GNU General Public License v3.0](LICENSE) © 2025–2026 Zijia Tang

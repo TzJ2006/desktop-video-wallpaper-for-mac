@@ -7,47 +7,51 @@ This repository contains **Desktop Video Wallpaper**, a lightweight dynamic wall
 - Swift
 - SwiftUI
 - AVFoundation
+- WebKit
+
+Minimum system: **macOS 14.0**. The app ships as a universal (arm64 + x86_64) binary that must run natively (`LSRequiresNativeExecution`). APIs newer than macOS 14 (e.g. macOS 26 Liquid Glass) must be gated with `#available` and fall back automatically (see `UI/Theme/GlassCompat.swift`).
 
 ## Project Structure
 
 ```
 Desktop Video/
+├── Config/
+│   └── Info.plist              # merged into the generated Info.plist (native execution, arch priority, DVPreviewTag)
 ├── Desktop Video/
-│   ├── AppDelegate.swift
+│   ├── App/                    # ScreensaverController, ScreensaverSettings, MiniControllerWindowController, StatusBarController
+│   ├── AppDelegate.swift       # lifecycle + wiring only
 │   ├── Assets.xcassets/
 │   ├── ContentView.swift
-│   ├── Core/
-│   │   └── WindowManager.swift
+│   ├── Core/                   # SharedWallpaperWindowManager (+Content, +Web, +LiveAdjust), ScreenSession,
+│   │                           # WallpaperRenderer + Video/Image/WebRenderer, PlaybackPolicy, SystemSuspensionMonitor,
+│   │                           # ScreenConfig, ScreenWallpaperState, MediaAccess, ScalingContainerView,
+│   │                           # WebNavigationHandler, AVDataAsset (temp sweep)
 │   ├── Desktop_Video.entitlements
 │   ├── Desktop_VideoApp.swift
 │   ├── KeyBindings.swift
 │   ├── LanguageManager.swift
 │   ├── Localizable.xcstrings
-│   ├── SharedWallpaperWindowManager.swift
-│   ├── SpaceWallPaperManager.swift
+│   ├── Models/                 # LibraryStore, HistoryStore, LibraryItem, FileBackedStore, MediaStores,
+│   │                           # LegacyStoreMigration, LegacyDefaultsBackup, WallpaperScaleMode
+│   ├── SpaceWallPaperManager.swift   # parked, wrapped in #if false
 │   ├── UI/
 │   │   ├── AppMainWindow.swift
 │   │   ├── Components/
 │   │   ├── Screens/
-│   │   └── Sidebar/
+│   │   ├── Sidebar/
+│   │   ├── State/              # ScreenWallpaperState+Display, SlideshowStatus, VolumeSliderDraft
+│   │   └── Theme/              # tokens, ThemeManager, GlassCompat
 │   ├── Utils.swift
-│   ├── ViewModels/
-│   │   ├── AppState.swift
-│   │   ├── AppViewModel.swift
-│   │   └── ScreenObserver.swift
+│   ├── ViewModels/             # AppState, AppViewModel, MiniControllerViewModel, PreMuteVolumeStore, ScreenObserver,
+│   │                           # SlideshowController, ThumbnailGenerator
 │   ├── WallpaperWindow.swift
 │   └── WallpaperWindowController.swift
-├── Desktop Video.xcodeproj/
-├── Desktop VideoTests/
-├── Desktop VideoUITests/
-├── DesktopVideoforMACTempleate.dmg
-├── ChangeLog.md
-├── README-EN.md
-├── README.md
-├── SECURITY.md
-├── archive/
-├── statics/
-└── demos/
+├── Desktop VideoTests/         # unit-test target
+└── Desktop Video.xcodeproj/
+ChangeLog.md
+README.md / README.zh-CN.md / SECURITY.md
+scripts/make-dmg.sh             # styled, verified installer DMG
+archive/  statics/  demos/  docs/  releases/
 ```
 
 ## Development Guidelines
@@ -92,6 +96,8 @@ xcodebuild \
 
 Because this repository is compiled with Xcode, the command above should be attempted before merging. If Xcode is unavailable, note the failure in your pull request.
 
+Before a release, also build Release universal (`-configuration Release -destination "generic/platform=macOS" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO`) and confirm with `lipo -archs` that both slices exist and with `plutil -p` that `LSMinimumSystemVersion` is 14.0 and `LSRequiresNativeExecution` is true.
+
 ## Environment Setup
 
 ### Development Requirements
@@ -105,7 +111,7 @@ Because this repository is compiled with Xcode, the command above should be atte
 #!/bin/bash
 set -e  # 出错就退出
 
-git clone https://github.com/TzJ2006/desktop-video-for-mac.git
+git clone https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
 
 PROJECT_DIR="Desktop Video"
 SCHEME_NAME="Desktop Video"
@@ -132,8 +138,8 @@ echo "✅ 启动完成"
 
 ## Testing Strategy
 
-- Currently no automated tests are included.
-- Ensure the project builds with `xcodebuild clean build` before merging.
+- Unit tests live in the `Desktop VideoTests` target; run them with `xcodebuild test -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS"`.
+- Ensure the project builds with `xcodebuild clean build` (and the tests pass) before merging.
 - Update `ChangeLog.md` with a summary of your changes.
 
 ## ChangeLog Requirements
@@ -142,7 +148,7 @@ Every code change **must** have a corresponding entry in `ChangeLog.md`. No exce
 
 ### Format
 
-- Entries are grouped under version headers: `### Version X.Y hot-fix Z (YYYY-MM-DD)`
+- Entries are grouped under version headers. The 5.0 cycle uses `### Version 5.0 Preview MMDD (YYYY-MM-DD)`; stable releases use `### Version X.Y hot-fix Z (YYYY-MM-DD)`. Follow the scheme of the newest header.
 - Each entry is a bullet point with **Chinese first, then English**, in pairs
 - Newest entries go at the **top** of the file (below the file header)
 - Use the **actual current date**, not a placeholder
@@ -162,9 +168,10 @@ Every code change **must** have a corresponding entry in `ChangeLog.md`. No exce
 
 ### Version Bumping
 
-- If today already has a hot-fix entry, append to that section
-- If today has no entry yet, create a new hot-fix section (max one hot-fix bump per day)
-- Follow the pattern: `Version X.Y hot-fix Z` where Z increments from the last hot-fix
+- If today already has a version entry, append to that section
+- If today has no entry yet, create a new section (max one new version header per day)
+- Preview cycle: `Version 5.0 Preview MMDD`, and update `DVPreviewTag` in `Desktop Video/Config/Info.plist` to match (`MARKETING_VERSION` stays numeric)
+- Stable: `Version X.Y hot-fix Z` where Z increments from the last hot-fix
 
 ### Example
 
