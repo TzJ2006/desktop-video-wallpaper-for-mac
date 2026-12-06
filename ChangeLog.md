@@ -1,8 +1,203 @@
-# Desktop Video Wallpaper Change Log
+# Change Log · 更新日志
 
-# Desktop Video 更新日志
+Release notes for **Desktop Video Wallpaper**, the free, open-source live wallpaper app for macOS (video, image, GIF and web wallpapers). Newest first; every entry is written in Chinese, then English.
 
-**Desktop Video Wallpaper*- is a lightweight dynamic wallpaper app for macOS. It runs entirely offline — no data is uploaded or synced to the cloud, ensuring your privacy and local control.
+**Desktop Video Wallpaper**（macOS 动态壁纸 / 视频壁纸应用）的更新记录，最新的在最上面；每条先中文、后英文。
+
+[Download · 下载](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases) · [README](README.md) · [中文说明](README.zh-CN.md)
+
+Jump to · 跳转： [5.0 Preview](#version-50-preview-1206-2026-12-06) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
+
+### Version 5.0 Preview 1206 (2026-12-06)
+
+- 自动连播改为「播放队列」模式并与壁纸库分开：每块屏幕有自己的队列，连播只播放队列里的内容；可从壁纸库拖入、右键「加入队列 / 下一个播放」、用「选择」多选后一次加入，也可「加入整个壁纸库」；队列内可拖动排序、点按立即播放、移除、清空；支持顺序 / 随机，连播运行中编辑队列不打断当前项。升级前连播已开启的用户，原连播内容会自动放入队列
+- The slideshow now plays a per-screen play queue that is separate from the library: add items by dragging from the library, with "Add to Queue" / "Play Next" in the context menu, by multi-selecting with "Select", or with "Add Entire Library"; reorder by dragging, click to play now, remove or clear; sequential or shuffle order, and editing the queue while it runs does not interrupt the current item. If the slideshow was on before the update, its items are put into the queue automatically
+- 播放模式与连播设置（开关、顺序、循环、图片间隔）改为每块屏幕各自一份；没有单独设置过的屏幕沿用原来的全局值
+- Playback mode and slideshow settings (switch, order, loop, image interval) are now per screen; screens that were never configured keep the previous global values
+- 多显示器：壁纸页顶部改为显示器标签栏（概览 + 每块显示器），概览列出各屏当前壁纸与状态并集中放置「任一屏幕被遮挡时全部暂停」和「同步相同视频」；每块屏幕可选择「跟随」另一块屏幕，跟随后镜像其壁纸、播放模式、连播与队列、缩放（音量与手动暂停仍各自独立）
+- Multiple displays: the Wallpaper page now has a display tab bar (Overview + one tab per display); Overview lists each display's wallpaper and state and hosts "pause all when any screen is covered" and "Sync same videos"; a display can follow another one, mirroring its wallpaper, playback mode, slideshow and queue, and scale (volume and manual pause stay independent)
+- 文档：重写 README（英文为主，中文版移至 `README.zh-CN.md`，原 `README-EN.md` 删除），补全 5.0 的功能、系统要求、常见问题与从源码构建的说明，并修正指向旧仓库名的链接；更新日志加上简介与版本跳转；`SECURITY.md` 的系统版本表改为实际支持范围
+- Docs: rewrite the README (English is now the main one, Chinese moved to `README.zh-CN.md`, the old `README-EN.md` removed) with the 5.0 feature set, requirements, an FAQ and build-from-source steps, and fix links that pointed at the old repository name; the change log gains an intro and version jump links; the macOS table in `SECURITY.md` now states the actual supported range
+- 窗口失去焦点时保持玻璃外观，不再换成纯色（深色外观下界面会突然变黑）；只有开启「减少透明度」时才使用纯色表面
+- Keep the glass look when the window loses focus instead of switching to a flat fill (which made the whole UI turn black in dark mode); the flat surface is now used only with Reduce Transparency
+- 「播放」页并入「壁纸」页：播放模式与自动连播成为壁纸页上两条默认收起的折叠栏，侧边栏减为壁纸 / 历史记录 / 通用三项；最小窗口下首屏即可看到壁纸库第一排
+- Merge the Playback page into the Wallpaper page: playback mode and slideshow are now two collapsible bars (collapsed by default) on the Wallpaper page, and the sidebar is down to Wallpaper / History / General; the first row of the library is visible without scrolling even at the minimum window size
+- 播放模式栏：收起时可直接用系统分段控件切换模式并显示当前灵敏度；展开后是模式说明、多屏「全部暂停」开关、灵敏度滑块和文字按钮「恢复默认设置」；灵敏度数值改用主文字色，说明改为单一方向的表述
+- Playback mode bar: switch modes with a native segmented control without expanding it (the current sensitivity is shown next to the title); expanding reveals the mode description, the multi-display pause-all switch, the sensitivity slider and a text "Restore Defaults" button; the sensitivity value uses the primary text color and its hint now describes one direction only
+- 自动连播栏：头部显示状态摘要与开关；「下一个」是单屏操作，移到上方该屏的控制行；展开后关闭状态只有来源与条目数，打开后才有顺序、循环与图片间隔
+- Slideshow bar: the header shows a status summary and the switch; Next acts on one screen, so it moved to that screen's control row; when expanded it shows only source and item count while off, plus order, loop and image interval while on
+- 壁纸检查器重排：与预览等高、右边缘与下方卡片对齐并使用同一玻璃材质；清除按钮移到标题行最右（悬停变红），不再紧贴播放键；标题行与播放行平分高度，播放行始终一行（宽度不够时音量区域自动变紧凑）
+- Rework the wallpaper inspector: same height as the preview, right edge aligned with the cards below and the same glass surface; the clear button moved to the end of the title row (red on hover) instead of sitting next to the play button; the title row and the playback row split the height evenly and the playback row always stays on one line (the volume area gets more compact when space is tight)
+- 播放按钮三态更清楚：播放中 ⏸；已自动暂停为次要色 ⏸ +「已自动暂停」胶囊（悬停说明原因，点按 = 保持暂停）；手动暂停为强调色 ▶ +「已手动暂停」胶囊；迷你控制器同步
+- Clearer three-state play button: pause while playing; a dimmed pause plus a "Paused automatically" pill when paused automatically (hover explains why, clicking keeps it paused); an accent play plus a "Paused by you" pill when paused manually; the mini controller matches
+- 全局静音时，音量区域换成可点按的「已全局静音 · 取消」胶囊，可就地关闭全局静音；单屏静音时滑块变淡
+- While global mute is on, the volume area becomes a clickable "Muted globally · Turn Off" pill that turns it off in place; the slider is dimmed while a single screen is muted
+- 通用页统一为「左标题 + 右控件」的行：开关改为小号并靠右，下拉框右边缘对齐，文字与卡片头部的大小与壁纸页一致；屏幕保护卡片改为「空闲时自动进入屏保」开关行 +「空闲多久后开始 … 分钟」行，并补全「启动屏幕保护程序」菜单项的西班牙语、法语、繁体中文翻译
+- The General page now uses uniform "title on the left, control on the right" rows: small right-aligned switches, pickers aligned on the right edge, and text and card headers sized like the Wallpaper page; the Screen Saver card is now a "Start automatically when idle" switch row plus a "Start after idle for … minutes" row, and the Start Screen Saver menu item gained its missing Spanish, French and Traditional Chinese translations
+- 播放模式由五种收敛为三种：总是播放、自动（被遮挡时暂停）、始终暂停；原「省电」迁移为自动，原「省电+」迁移为自动并开启新选项「任一屏幕被遮挡时暂停全部屏幕」；过热与低电量模式的处理并入自动
+- Reduce the five playback modes to three: Always Play, Automatic (pause when covered) and Always Paused; the old Power Save migrates to Automatic and Power Save Plus to Automatic with the new "Pause all screens when any screen is covered" option; thermal and Low Power handling are part of Automatic
+- 播放 / 暂停按钮改为三态：播放中、你已暂停、已自动暂停（附说明）；手动播放不再绕过自动策略，避免「点了播放又被悄悄停掉」
+- The play/pause button now has three states: playing, paused by you, and paused automatically (with a hint); manual play no longer bypasses the automatic policy, so playback is not started and then silently stopped again
+- 播放模式说明、副标题与「遮挡检测灵敏度」（原「空闲暂停灵敏度」）的文案改为与实际行为一致，并补全法语、西班牙语翻译
+- Rewrite the mode descriptions, subtitles and the "Cover Detection Sensitivity" label (formerly "Idle Pause Sensitivity") to match actual behavior, and complete the French and Spanish translations
+- 新增「填充屏幕」缩放模式，并作为新屏幕的默认值；已保存的缩放设置保持原含义
+- Add a "Fill Screen" scale mode, now the default for screens with no saved setting; existing saved scale settings keep their meaning
+- 修复 Retina 屏上自定义缩放把像素当作点：现在「100%」为一个媒体像素对应一个物理像素。注意：已保存的自定义百分比在 Retina 屏上会显示为原来的一半大小
+- Fix custom scale treating pixels as points on Retina displays: "100%" now maps one media pixel to one physical pixel. Note: saved custom percentages render at half their previous size on Retina displays
+- 播放列表并入壁纸库：连播直接从壁纸库取素材（全部 / 仅视频 / 仅图片），连播设置与「下一个」移到壁纸页；原播放列表内容自动迁入壁纸库
+- Merge the playlist into the library: the slideshow now plays from the library (all / videos only / images only), and the slideshow settings and "Next" move to the Wallpaper page; existing playlist items are migrated into the library
+- 壁纸库与历史记录拆分为两个独立存储并迁到 Application Support 下的文件，不再作为大块 JSON 存在 UserDefaults；旧数据一次性迁移，文件损坏时先另存备份再写入
+- Split the library and the history into two stores kept as files in Application Support instead of large JSON blobs in UserDefaults; old data is migrated once, and a corrupt file is moved aside before anything is written
+- 每块屏幕的设置合并为一条配置（上次内容、缩放、音量），旧的零散键一次性迁移；不再写入按屏幕的书签副本，也不再创建在沙盒中重启后无效的非安全作用域书签
+- Store each screen's settings as one config value (last content, scale, volume), migrated once from the old scattered keys; stop writing per-screen bookmark copies and non-security-scoped bookmarks that cannot work after relaunch in the sandbox
+- 屏保：所有屏幕垫不透明黑底，空屏、图片或缩小的视频不再透出正在工作的窗口；手动启动不再悄悄打开自动屏保，也不再被全屏应用静默拦截；进入时激活应用，键盘与鼠标都能可靠退出；屏保期间拔插显示器会同步增删窗口
+- Screensaver: every screen gets an opaque black backing so empty screens, images and scaled-down videos no longer show the windows behind; manual start no longer turns on the idle screensaver or gets silently blocked by full-screen apps; the app activates on entry so keyboard and mouse dismiss it reliably; windows follow display hot-plug while it runs
+- 屏保抑制检测不再随壁纸窗口销毁：清除壁纸或新接入显示器后，全屏应用仍能阻止自动屏保
+- Screensaver suppression detection no longer disappears with the wallpaper window: full-screen apps still block the idle screensaver after clearing a wallpaper or connecting a new display
+- 连播：手动更换壁纸后连播从所选内容继续，不再被旧计时器换掉或卡死；清除壁纸后该屏不再被连播放回内容；图片计时器在遮挡结束后按剩余时间继续；修改图片间隔立即生效；单项循环不再反复重建播放器
+- Slideshow: after a manual wallpaper change it continues from the chosen item instead of being replaced by a stale timer or stalling; a cleared screen is no longer refilled; held image timers resume with the remaining time; interval changes apply immediately; a single looping item no longer rebuilds the player each round
+- 图片连播的搁置规则改为复用统一的播放策略，不再有第二份语义不同的实现
+- Image slideshow holding now reuses the single playback policy instead of a second implementation with different semantics
+- 更换壁纸时先校验新文件再拆除旧内容，新文件不可读时保留原壁纸；视频无法播放时按加载失败处理
+- Validate the new file before tearing down the old content when changing wallpapers, keeping the current wallpaper if the new file is unreadable; a video that cannot play is handled as a load failure
+- 可播放屏幕集合变化（换成图片、清除、断开显示器）后重新评估所有屏幕的播放状态；分辨率变化后图片按新尺寸重新解码
+- Re-evaluate every screen's playback when the set of playable screens changes (switch to an image, clear, display removed); re-decode images at the new size after a resolution change
+- 网页壁纸：加载失败的错误页不再被当作已加载页面，也不会被存为网站预览图；元素全屏结束后正确冻结；解冻时残留的快照不再短暂盖住新壁纸；启动恢复不再重复写入历史
+- Web wallpapers: the load-failure page is no longer treated as a loaded page or stored as the site's preview; pages freeze correctly after element fullscreen ends; a leftover snapshot no longer briefly covers the new wallpaper on unfreeze; launch restore no longer writes history again
+- 缩略图：失败记录会过期并在挂载卷或回到前台时清空，外置盘重新接入后自动恢复；磁盘缓存键改为按文件地址，重启后可以命中；条目从壁纸库和历史中移除时同步删除缩略图
+- Thumbnails: failure records expire and are cleared on volume mount or app activation, so they recover when an external drive returns; the disk cache is keyed by file location and is hit again after relaunch; thumbnails are deleted when an item leaves both the library and the history
+- 壁纸库：达到 1000 项上限时不再静默丢弃最早的条目，改为跳过放不下的新条目并提示数量；导入文件夹时不再漏掉只在历史中出现过的文件；历史的每屏 100 条上限对库内条目同样生效
+- Library: at the 1000-item cap it no longer silently drops the oldest items but skips new ones that do not fit and reports how many; folder import no longer misses files that existed only in history; the 100-per-screen history cap now applies to library items too
+- 画廊：顶部统一的导入入口（支持多选、文件与文件夹混选），单击即应用壁纸，未找到媒体时给出提示；历史记录可删除单条
+- Gallery: one import entry at the top (multiple selection, files and folders mixed), single click applies a wallpaper, and a message appears when no media was found; single history rows can be removed
+- 静音：扬声器图标可直接点击切换；全局静音开启时单屏静音控件禁用并显示提示，不再因单屏操作解除全局静音；修复把音量拖到 0 后取消静音只恢复到约 1%
+- Mute: the speaker icon toggles mute directly; while global mute is on, per-screen mute is disabled with a hint instead of clearing global mute; fix unmute restoring only about 1% after dragging the volume to 0
+- 迷你控制器：注入主题配色，深色外观或「减少透明度」下不再白底白字；外观跟随系统不再依赖主窗口；主窗口可最小化并联动显示迷你控制器，且不会收起用户手动打开的面板
+- Mini controller: theme tokens are injected so it is no longer light-on-light in dark appearance or with Reduce Transparency; following the system appearance no longer depends on the main window; the main window can be minimized to show the mini controller, and a manually opened panel is not auto-hidden
+- 界面：四个页面统一使用同一种页标题；通用页下拉框改为系统样式；播放模式分段整段可点；窄窗口与长文案下控件自动换行；补充无障碍标签
+- UI: all four pages use the same page header; General uses system-style menus; whole playback-mode segments are clickable; controls wrap at narrow widths and with long strings; accessibility labels added
+- 移除旧的偏好设置窗口（⌘, 改为打开主窗口的「通用」页）、主窗口首次打开的 1.25 秒延迟及其余未使用代码，清理约 40 个废弃文案词条；修复「关于」窗口图标与两处重复本地化
+- Remove the old Preferences window (⌘, now opens the General page of the main window), the 1.25 s first-open delay of the main window and other unused code, and about 40 obsolete string keys; fix the About icon and two double-localized strings
+- 结构重构：壁纸管理器拆分为每屏一个会话对象与视频 / 图片 / 网页三种渲染对象，去掉约 27 个按屏幕索引的并行字典；播放策略抽为无副作用的纯函数；屏保、迷你控制器、状态栏菜单从 AppDelegate 拆为独立控制器；界面改为观察每屏状态对象；启动与唤醒路径的多处固定延时改为显式信号
+- Restructure: the wallpaper manager is split into one session object per screen with video / image / web renderers, removing about 27 parallel per-screen dictionaries; the playback policy is a side-effect-free pure function; the screensaver, mini controller and status-bar menu are separate controllers instead of living in AppDelegate; views observe a per-screen state object; several fixed delays on the launch and wake paths are replaced by explicit signals
+- 退出时同步写入历史、壁纸库、书签与日志，避免刚做的修改丢失
+- Flush the history, library, bookmarks and log synchronously at quit so recent changes are not lost
+- make-dmg.sh：启用公证时预先检查 Developer ID 签名与 Hardened Runtime，先写临时文件、全部成功后再改名，并显式检查公证结果
+- make-dmg.sh: when notarization is enabled it checks Developer ID signing and the hardened runtime up front, writes to a temporary file that is renamed only after everything succeeds, and checks the notarization status explicitly
+- 修复合盖或外接屏息屏再唤醒后连播停在同一个视频；连播来源为空时正在播放的视频不再定格在末帧；连播改为通过播放器提供的明确接口切换循环 / 单次播放
+- Fix the slideshow sticking on one video after display sleep with the lid closed or an external display; a playing video no longer freezes on its last frame when the slideshow source becomes empty; the slideshow now switches loop / play-once through an explicit player API
+- 屏保：系统拒绝激活应用、键盘无法退出时自动结束屏保，不再停在按键会落到下层应用的状态；屏保期间点击不会作用到网页壁纸
+- Screensaver: if the system refuses to activate the app so keys could not dismiss it, the screensaver ends itself instead of leaving keystrokes going to the app underneath; clicks no longer reach a web wallpaper while it runs
+- 文件所在的卷被卸载时标记为不可用并显示提示，卷重新挂载后自动恢复播放
+- When the volume holding a wallpaper file is unmounted the screen is marked unavailable with a hint, and playback resumes automatically once the volume is mounted again
+- 迁移旧数据前先把被移除的旧设置完整备份到 Application Support 下的 LegacyDefaultsBackup.plist；部分损坏的旧数据原样导出；文件被移动过时迁移到新位置
+- Before migrating, back up every old setting that will be removed to LegacyDefaultsBackup.plist in Application Support; partly corrupt old data is exported as is; a moved file migrates to its new location
+- 连播开启时被清除壁纸的屏幕在重启后保持为空；连播切换后几秒内修改的缩放或音量不再被延迟写入覆盖
+- A screen cleared while the slideshow is on stays empty after relaunch; scale or volume changed within seconds of a slideshow switch is no longer overwritten by a deferred write
+- 新增单元测试 target（Desktop VideoTests，70 个测试）：播放策略真值表、缩放布局、各屏配置与旧数据迁移、文件存储、壁纸库与历史上限、连播顺序
+- Add a unit-test target (Desktop VideoTests, 70 tests): playback policy truth table, scale layout, per-screen config and legacy migration, file-backed stores, library and history caps, slideshow ordering
+- 单元测试的隔离 UserDefaults 套件改用可复用的固定序号名称并在结束时删除 plist，不再在沙盒 Preferences 目录里越积越多残留文件
+- Unit tests now use reusable numbered names for their isolated UserDefaults suites and delete the plist afterwards, so leftover files no longer pile up in the sandbox Preferences folder
+
+### Version 5.0 Preview 1205 (2026-12-05)
+
+- 修复主窗口在前台时整窗发灰、文字难以辨认：整窗玻璃底层误用前景色填充的形状作为玻璃内容（深色外观下为白色），现改为透明占位
+- Fix the main window turning into a grey haze with unreadable text while frontmost: the full-window glass base used a foreground-filled shape as glass content (white in dark appearance); it now uses a transparent placeholder
+- 修复「跟随系统」外观在深色系统下可能套用浅色配色：主题配色改为取实际生效的明暗，不再依赖启动早期读取的系统值
+- Fix the "System" appearance sometimes applying light colors on a dark system: theme tokens now follow the effective color scheme instead of a value read too early at launch
+- 侧边栏各项改为图标定宽、左对齐，选中底色改为内缩圆角；主内容区隐藏右侧滚动条
+- Sidebar items are now leading-aligned with fixed-width icons and an inset rounded selection; the main content area hides its scroll indicator
+- 最低系统版本降至 macOS 14.0；macOS 26 使用原生 Liquid Glass，macOS 14/15 自动退化为系统材质（同形状裁剪 + 细描边），无需用户设置
+- Lower the minimum system to macOS 14.0; macOS 26 uses native Liquid Glass and macOS 14/15 automatically fall back to system materials (same shape, hairline border), with no user setting
+- 保持 arm64 + x86_64 通用二进制，并通过 LSRequiresNativeExecution 禁止在 Apple 芯片上经 Rosetta 转译运行
+- Keep the app a universal arm64 + x86_64 binary and add LSRequiresNativeExecution so it can no longer run translated under Rosetta on Apple silicon
+- 版本号改为合法的数字格式 5.0，预览标签单独存放（关于窗口显示「5.0 Preview 1205」）；Build Number 仅在 Archive 时写入，格式 YYYYMMDD.HHMM
+- The version is now the valid numeric 5.0 with the preview label stored separately (About shows "5.0 Preview 1205"); the build number is stamped only at Archive time as YYYYMMDD.HHMM
+- 移除多余的「用户所选文件读写」权限，仅保留只读；移除空的测试 target 与重复 scheme，合并 Periphery 配置，修正 .gitignore
+- Remove the redundant user-selected read-write entitlement (read-only remains); remove the empty test targets and duplicate scheme, merge the Periphery configs and fix .gitignore
+- make-dmg.sh 打包前校验架构、原生运行与签名，失败时自动清理，修正卷图标，并支持可选的签名 / 公证
+- make-dmg.sh now verifies architectures, native execution and signature before packaging, cleans up on failure, fixes the volume icon and supports optional signing/notarization
+- 视频改为直接从文件流式播放，不再整文件读入内存并复制到临时文件；启动时清理旧版本遗留的临时副本；移除无效的「视频缓存上限」设置
+- Stream videos directly from the file instead of reading them into memory and copying them to a temp file; clean up temp copies left by older versions; remove the non-functional "Max video cache" setting
+- 新增「系统挂起」状态：息屏、睡眠、锁屏或切换用户时所有模式（含总是播放）都暂停，唤醒 / 解锁后按策略恢复
+- Add a system-suspended state: every mode, including Always Play, pauses while displays sleep, the Mac sleeps, the screen is locked or the user is switched out, and resumes by policy afterwards
+- 播放决策按屏幕独立计算：「自动」只暂停被完全遮挡的屏幕，低电量或过热时按「省电+」处理、严重过热时暂停；「省电」恢复为全部遮挡才暂停；无视频 / 网页或处于浏览模式的屏幕不再影响判断
+- Playback is decided per screen: Automatic pauses only fully covered screens, behaves like Power Save Plus in Low Power Mode or when hot and pauses at critical thermal state; Power Save again pauses only when all screens are covered; screens without video/web content or in browse mode no longer affect the decision
+- 壁纸视频不再阻止显示器休眠、不再出现在「正在播放」或占用媒体键，静音时停用音轨解码；图片壁纸在后台解码并按屏幕分辨率降采样
+- Wallpaper video no longer prevents display sleep, appears in Now Playing or captures media keys, and stops decoding audio while muted; image wallpapers are decoded in the background and downsampled to the screen resolution
+- 全局静音改为仅覆盖输出：修复静音后重启再取消静音音量变为 0、静音时调节音量被覆盖，以及从画廊 / 历史 / 连播切换时音量被重置的问题
+- Global mute is now an output override only: fix volume becoming 0 after mute + relaunch + unmute, volume changes being overwritten while muted, and gallery/history/slideshow switches resetting the volume
+- 自动路径（启动恢复、唤醒、连播）不再弹出文件选择面板，改为在壁纸页显示「需要重新授权」提示与「重新选择」按钮
+- Automatic paths (launch restore, wake, slideshow) no longer open a file panel; the Wallpaper page shows a "needs re-authorization" notice with a "Select Again" button instead
+- 修复分辨率变化后壁纸 / 遮挡窗口不重新布局、重连显示器后网页壁纸不恢复、部分格式重启后不恢复、迷你控制器播放 / 暂停按钮与图标相反的问题
+- Fix wallpaper and occlusion windows not re-laying out after resolution changes, web wallpapers not restoring on display reconnect, some formats not restoring after relaunch, and the mini controller play/pause button doing the opposite of its icon
+- 网页壁纸暂停改为真正暂停：挂起所有框架的媒体，并以静态快照替换、隐藏网页视图，使脚本定时器、动画与 WebGL 停止；恢复时只恢复被暂停的媒体
+- Pausing a web wallpaper now truly pauses it: media in all frames is suspended and the page is replaced by a still snapshot and hidden, so timers, animations and WebGL stop; resuming only resumes the media that was paused
+- 网页音量 / 静音对之后新建的媒体和 iframe 同样生效；断网失败时自动退避重试并在网络恢复时立即重载；内容进程崩溃后自动重载
+- Web volume and mute now also apply to media and iframes created later; network failures retry with backoff and reload as soon as the network returns; the page reloads after its content process crashes
+- 浏览模式：新窗口链接在当前视图打开，取消下载，拒绝摄像头 / 麦克风请求；双击 Esc 只作用于正在浏览的屏幕；退出后重新应用播放策略；壁纸模式隐藏滚动条
+- Browse mode: new-window links open in the same view, downloads are cancelled, camera/microphone requests are denied; double-Esc only affects the browsing screen; the playback policy is re-applied on exit; scrollbars are hidden in wallpaper mode
+- 修复从网页壁纸切换到视频 / 图片后旧网页仍在后台运行；移除私有 WebKit 设置；错误页内容转义并本地化；没有网页壁纸时不再清理 WebKit 缓存
+- Fix the old web page running in the background after switching to a video or image; remove a private WebKit preference; escape and localize the error page; skip clearing the WebKit cache when no web wallpaper was used
+- 屏保不再阻止显示器休眠，息屏、锁屏或切换用户时不会启动；空闲检测改为带容差的一次性计时，修复连播或调节设置时屏保永不启动的问题
+- The screensaver no longer prevents display sleep and never starts while displays sleep, the screen is locked or the user is switched out; idle detection uses a one-shot timer with tolerance, fixing the screensaver never starting during slideshows or settings changes
+- 进入屏保不再重新加载视频或写入历史，宽限期内有操作或外部应用禁止时不再进入；退出不再闪现系统桌面；时钟整秒刷新、遮罩直接绘制并多屏共用、只保留一层阴影
+- Entering the screensaver no longer reloads videos or writes history and is cancelled if the user returns or another app suppresses it during the grace period; exiting no longer flashes the desktop; the clock ticks on whole seconds with a shared, directly drawn mask and a single shadow
+- 连播图片计时在挂起、人工暂停、「静止」模式或屏幕被遮挡时暂停；无法播放的项自动跳过，整轮失败后在磁盘挂载、唤醒或「下一个」时重试
+- Slideshow image timers hold while suspended, manually paused, in Stationary mode or while covered; unplayable items are skipped, and after a fully failed pass the slideshow retries on volume mount, wake or Next
+- 编辑播放列表或切换连播设置时从当前项继续，启动不再重复加载；非循环连播结束后最后的视频转为循环；随机重洗不再紧接重复上一项
+- Editing the playlist or slideshow settings continues from the current item and launch no longer loads content twice; a finished non-looping slideshow keeps its last video looping; reshuffling no longer repeats the last item
+- 添加文件夹在后台枚举并批量创建书签，只收录普通文件并按路径排序；单文件书签改存独立文件并自动清理；历史记录合并写入并在后台保存
+- Adding a folder scans and creates bookmarks in the background, includes only regular files and sorts them by path; per-file bookmarks move to a separate file with automatic cleanup; history writes are coalesced and saved in the background
+- 发布版本不再生成调试日志，日志文件超过 1 MB 自动轮转；屏幕标识缓存复用；私有 API 代码（SpaceWallPaperManager）不再参与编译
+- Release builds no longer build debug log messages and the log rotates at 1 MB; screen identifiers are cached; the private-API SpaceWallPaperManager is no longer compiled
+- 网页预览改用正在运行壁纸的一次性快照（暂停时取冻结画面），不再另开实时 WKWebView；历史列表惰性加载，缩略图在后台解码、同一文件只解码一次
+- The web preview uses a one-time snapshot of the running wallpaper (the frozen frame while paused) instead of a second live WKWebView; the history list loads lazily and thumbnails decode in the background, once per file
+- 音量、缩放与灵敏度滑块拖动中只实时生效，松手后才保存；墙纸页、历史页与迷你浮窗共用选中显示器；迷你浮窗隐藏时暂停刷新
+- Volume, zoom and sensitivity sliders apply live while dragging and save on release; the Wallpaper page, History page and mini controller share the selected display; the mini controller stops updating while hidden
+- 切换外观不再重建整个窗口；窗口非活跃或开启「减少透明度」时玻璃改为纯色，降低动态壁纸上的模糊开销
+- Changing the appearance no longer rebuilds the whole window; glass turns into a flat fill when the window is inactive or Reduce Transparency is on, cutting blur work over live wallpapers
+- 设置：屏保开关与延迟实时生效（延迟限制为 1–1440 分钟）；「登录时启动」即时生效并显示真实状态；默认播放模式、屏保延迟与壁纸库排序修正为「自动」、5 分钟、最近添加
+- Settings: the screensaver toggle and delay apply live (delay limited to 1–1440 minutes); Launch at login applies immediately and shows the real status; the defaults are corrected to Automatic, 5 minutes and Recently Added
+- 修复界面文字被二次本地化导致的混合语言；补全「静音」「系统默认」「加载失败」等翻译；迷你浮窗、清除、音量、缩放等控件支持 VoiceOver
+- Fix mixed languages caused by text being localized twice; add missing translations such as Mute, System Default and Failed to load; the mini controller, Clear, Volume and Zoom controls now work with VoiceOver
+- 修复显示图片壁纸会清除该屏幕保存的音量，导致之后连播 / 切换到视频时以 100% 音量播放
+- Fix showing an image wallpaper erasing the screen's saved volume, so later slideshow items or video switches played at 100%
+- 修复暂停（冻结）中的网页壁纸在重试或崩溃重载成功后仍显示旧快照（如「加载失败」页）；屏保运行中关闭屏保开关会立即退出屏保
+- Fix a paused (frozen) web wallpaper keeping a stale snapshot (such as the "Failed to load" page) after a retry or crash reload succeeds; turning the screensaver off while it runs now closes it immediately
+- 迷你控制器在 macOS 26 和 14/15 上都保持玻璃效果（非激活面板不再一直显示纯色），旧系统的模糊按圆角 / 圆形裁剪；旧系统卡片在窗口焦点切换时不再明暗跳变；更正「自动」模式说明文字
+- The mini controller keeps its glass look on macOS 26 and 14/15 (the non-activating panel no longer always shows the flat fill), legacy blur is clipped to the rounded/circular shape, legacy cards no longer change tone when the window gains or loses focus, and the Automatic mode description is corrected
+- make-dmg.sh 的 ad-hoc 签名检测在 pipefail 下不再漏报；忽略 .audit-backup/（工程仍保持 ad-hoc 本地签名，无证书也能构建；分发需另行 Developer ID 签名并公证）
+- make-dmg.sh's ad-hoc signature check no longer misses under pipefail; ignore .audit-backup/ (the project keeps ad-hoc local signing so it builds without a certificate; distribution still needs Developer ID signing and notarization)
+
+### Version 5.0 Preview 0626 (2026-06-26)
+
+- 图片壁纸不再显示「播放条」：图片为静态画面且无音轨，单屏检查器中隐藏播放/暂停、同步与音量控件，仅保留「清除」按钮
+- Image wallpapers no longer show the "playback bar": since images are static with no audio, the single-screen inspector now hides play/pause, sync and volume controls, keeping only the Clear button
+- 新增「缩放模式」：每块屏幕可选「适应屏幕」或「自定义」缩放（相对原始尺寸 10%–400%），统一作用于图片、视频与网页壁纸；图片 / 视频按原始宽高比居中缩放（放大超出屏幕部分自动裁剪），网页用 `pageZoom` 缩放并铺满屏幕，导航后自动重应用
+- Add a "Zoom mode": each screen can choose "Fit to Screen" or a "Custom" scale (10%–400% of the original size), applied uniformly to image, video and web wallpapers; images/videos scale around their original aspect ratio centered on the display (overflow is clipped), while web uses `pageZoom` and stays full-screen, reapplied after navigation
+- 移除旧的「填充屏幕」（拉伸变形）选项，改由「适应屏幕 + 自定义缩放」取代；旧的每屏拉伸偏好统一迁移为「适应屏幕」；画廊 / 历史 / 连播切换壁纸时沿用该屏已设的缩放，不再强制重置
+- Remove the old "Fill Screen" (distorting stretch) option in favor of "Fit to Screen + Custom zoom"; existing per-screen stretch preferences migrate to "Fit to Screen", and gallery/history/slideshow now keep each screen's chosen zoom instead of resetting it
+- 修复网页壁纸大预览总是加载失败/空白：预览用的 WKWebView 现在通过导航代理上报加载完成/失败，仅在真正 `didFinish` 后才标记完成；加载中与失败时回退到「地球」占位而非空白，失败原因写入日志；WebView 嵌入自适应容器避免初始 0×0 帧导致渲染空白，切换网址时安全重载并忽略被取消的旧导航
+- Fix the web wallpaper large preview always failing/blanking: the preview WKWebView now reports load success/failure via a navigation delegate and is marked done only after `didFinish`; while loading or on failure it falls back to the globe placeholder instead of a blank tile, with the failure reason logged; the web view is embedded in an auto-resizing container to avoid the initial 0×0 frame rendering blank, and reloads safely on URL changes while ignoring cancelled prior navigations
+- 修复 `Localizable.xcstrings` 末尾多出一个右花括号导致本地化文件无法解析、构建失败的问题
+- Fix a stray trailing closing brace in `Localizable.xcstrings` that made the localization file fail to parse and broke the build
+- 修复「总是播放」偶发失效：将每屏播放决策统一收敛到 `applyPlaybackPolicy`（同时处理视频与网页），使同名视频同步、播放器复用、网页加载完成等生命周期路径都按当前模式恢复；切到「总是播放」后，除人工暂停 / 播放外的任何自动策略都不会再让该屏残留为暂停
+- Fix "Always Play" intermittently failing: unify each screen's playback decision into `applyPlaybackPolicy` (handling both video and web) so same-name video sync, player reuse, and web page-load paths all restore playback per the current mode; after switching to Always Play, only manual pause/play keeps a screen paused — no automatic policy leaves it stuck paused
+- 新增浏览模式「连按两次 Esc 退出」：首个 Esc 仍透传给网页（如退出网页全屏），仅当在 1 秒内再次按下 Esc 才退出浏览模式，避免单次误触退出
+- Add "press Esc twice to exit" in browse mode: the first Esc still passes through to the web page (e.g. to exit web fullscreen), and only a second Esc within 1 second leaves browse mode, preventing accidental single-press exits
+- 浏览模式下让主控制窗口浮于可交互的网页壁纸之上，方便随时操作；当没有任何屏幕处于浏览模式时自动恢复普通层级
+- Keep the main control window above the interactive web wallpaper while in Browse Mode for easy access, and restore its normal window level once no screen is in Browse Mode
+- App 现在同时在程序坞（Dock）和顶部菜单栏显示图标；移除「仅在菜单栏显示」开关，并把老用户的该偏好迁移回显示 Dock 图标
+- The app now shows its icon in both the Dock and the top menu bar; remove the "Show only in menu bar" toggle and migrate existing users back to showing the Dock icon
+- 修复 YouTube 等网页壁纸无法全屏的问题：为网页壁纸的 WKWebView 开启 WebKit 原生元素全屏（`isElementFullscreenEnabled`），并在退出浏览模式或移除网页壁纸时关闭遗留的全屏媒体呈现
+- Fix web wallpapers (e.g. YouTube) unable to go fullscreen: enable WebKit native element fullscreen (`isElementFullscreenEnabled`) on the web-wallpaper WKWebView, and close leftover fullscreen media presentations when leaving browse mode or removing the web wallpaper
+- 新增「人工暂停优先」：在控制器中手动暂停某屏后，自动播放策略（遮挡解除、系统/屏幕唤醒、屏保退出、总是播放、同名视频同步等）不再自动恢复该屏的视频或网页，直到用户手动播放或清除该屏壁纸
+- Add "manual pause priority": once a screen is manually paused in the controller, automatic playback (occlusion clearing, system/display wake, screensaver exit, Always Play, same-name video sync, etc.) no longer resumes that screen's video or web wallpaper until the user presses Play or clears the wallpaper
+- 人工暂停现在会一并冻结该屏的连播推进：清除待触发的图片切换计时器与视频结束观察者；手动恢复播放后按当前内容重新装载触发器，连播继续
+- Manual pause now also freezes that screen's slideshow advance: the pending image-switch timer and video end observer are cleared; pressing Play reloads the triggers for the current item and the slideshow continues
+- 新增「迷你控制器」悬浮小球：可在任意桌面悬浮、拖动摆放，点按展开为控制面板，支持选择显示器、播放/暂停、下一项（按播放列表顺序，连播未开启时手动循环切换）、音量与静音，并可一键打开完整控制器；最小化主窗口、菜单栏菜单或「⌥⌘M」均可唤出，屏保期间自动隐藏
+- Add a floating "Mini Controller" ball: hovers over any desktop and is draggable; tap to expand into a panel with a display picker, play/pause, next (through the playlist; manual looping when slideshow is off), volume and mute, plus a one-tap shortcut to open the full controller; summon it by minimizing the main window, from the menu-bar menu, or with ⌥⌘M, and it auto-hides during the screensaver
 
 ### Version 5.0 Preview 0618 (2026-06-18)
 
@@ -105,6 +300,23 @@
 - Remove the "Screen Saver…" button from the Wallpaper main view (the screensaver is still available from Preferences and the menu bar)
 - 新增相关多语言文案（中/英/法/西/繁体中文）
 - Add localized strings for the new features (zh-Hans/en/fr/es/zh-Hant)
+
+#### 对抗式评审修复 Adversarial Review Fixes
+
+- 修复屏幕断开后连播状态（计时器/播放结束观察者）残留泄漏：`syncScreens` 增加孤儿状态清理
+- Fix leaked slideshow state (timer / end observer) for disconnected screens: clean up orphaned states in syncScreens
+- 修复连播视频结束观察者被重复设置时旧 token 丢失导致的泄漏与重复切项：重设前先移除旧观察者
+- Fix slideshow leaking and double-advancing when the video end observer is set twice: remove the old observer before re-registering
+- 文件夹批量导入/加入播放列表时显式持有文件夹安全作用域再枚举，避免受限位置枚举为空；空文件夹不再入列
+- Hold the folder's security scope before enumerating during bulk import / playlist add, so restricted locations don't enumerate empty; empty folders are no longer added
+- 单项播放列表在「循环」开关切换后可重新开始：`slideshowLoop` 变更联动重启连播
+- A single-item playlist can restart after toggling "Loop": the loop setting now re-applies the slideshow
+- 视频文件被移动/删除（而非仅权限不足）时也会触发重新授权，与图片一致
+- A moved/deleted video file (not just permission loss) now triggers re-authorization, consistent with images
+- 重新授权面板按原内容类型过滤（图片只选图片、视频只选视频），避免重选成错误类型
+- The re-authorization panel is filtered by the original content type, preventing re-selecting the wrong type
+- 修复 per-URL 书签非安全作用域回退分支未释放旧访问导致的状态不一致
+- Fix the per-URL bookmark non-scoped fallback not releasing prior access, keeping active-access state consistent
 
 ### Version 5.0 Preview 0613 (2026-06-13)
 
