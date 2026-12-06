@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 与 GENERATE_INFOPLIST_FILE 生成的键合并；放在同步源码目录之外，避免被当作资源重复拷贝 -->
+	<!-- 禁止在 Apple 芯片上通过 Rosetta 转译运行（去掉「使用 Rosetta 打开」选项），Intel Mac 上忽略 -->
+	<key>LSRequiresNativeExecution</key>
+	<true/>
+	<!-- 通用二进制优先选择 arm64 切片 -->
+	<key>LSArchitecturePriority</key>
+	<array>
+		<string>arm64</string>
+		<string>x86_64</string>
+	</array>
+	<!-- 预览版标签：CFBundleShortVersionString 只能是数字（MARKETING_VERSION），预览标签单独存放，随 ChangeLog 新版本标题一起更新 -->
+	<key>DVPreviewTag</key>
+	<string>Preview 1206</string>
+</dict>
+</plist>

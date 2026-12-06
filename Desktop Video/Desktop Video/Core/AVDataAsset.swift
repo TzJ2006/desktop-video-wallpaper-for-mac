@@ -9,29 +9,27 @@ import AVFoundation
 import Foundation
 import UniformTypeIdentifiers
 
-/// Custom AVDataAsset class for creating video assets from in-memory data.
-/// Writes in-memory video data to a temporary file with correct extension for playback.
-class AVDataAsset: AVURLAsset, @unchecked Sendable {
-    private let tempURL: URL
-
-    init(data: Data, contentType: UTType) throws {
-        let ext = contentType.preferredFilenameExtension ?? "mov"
-        let tempURL = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension(ext)
-        // 写盘失败不再静默吞掉：记录并向上抛出，避免后续以缺失/空文件初始化导致黑屏。
-        do {
-            try data.write(to: tempURL)
-        } catch {
-            errorLog("AVDataAsset failed to write temp file \(tempURL.lastPathComponent): \(error.localizedDescription)")
-            throw error
+/// 旧版「内存数据 → 临时文件」视频资源的遗留清理工具。
+/// 壁纸视频已改为直接以 AVURLAsset 从文件流式播放，旧的 AVDataAsset 类（整文件复制到临时目录）已移除；
+/// 这里只保留启动时清理旧版本遗留临时副本的方法。
+enum AVDataAsset {
+    /// 清理旧版本遗留在临时目录中的视频副本（UUID 命名 + 视频扩展名）。
+    /// 进程崩溃 / 强退时 deinit 不会执行，这些多 GB 的文件会一直残留；在后台队列执行，不阻塞主线程。
+    static func sweepStaleTempFiles() {
+        DispatchQueue.global(qos: .utility).async {
+            let fm = FileManager.default
+            let directory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+            guard let files = try? fm.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return }
+            var removed = 0
+            for file in files {
+                // 只匹配本类生成的「<UUID>.<视频扩展名>」文件，避免误删其它临时文件
+                guard UUID(uuidString: file.deletingPathExtension().lastPathComponent) != nil,
+                      let type = UTType(filenameExtension: file.pathExtension),
+                      type.conforms(to: .movie) else { continue }
+                if (try? fm.removeItem(at: file)) != nil { removed += 1 }
+            }
+            dlog("AVDataAsset.sweepStaleTempFiles removed \(removed) stale temp file(s)")
         }
-        dlog("create AVDataAsset temp file \(tempURL.lastPathComponent)")
-        self.tempURL = tempURL
-        super.init(url: tempURL, options: nil)
-    }
-
-    deinit {
-        try? FileManager.default.removeItem(at: tempURL)
     }
 }

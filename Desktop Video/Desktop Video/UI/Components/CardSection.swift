@@ -1,18 +1,19 @@
 import SwiftUI
 
-/// 卡片分区。左对齐的「图标徽章 + 标题 + 可选配件」头部 + Liquid Glass 磨砂卡面。
+/// 卡片分区。左对齐的「图标徽章 + 标题 + 可选配件」头部 + 玻璃卡面（经 GlassCompat 兼容 macOS 14+）。
+/// 标题与帮助文字接收已经由 `L()` 翻译好的字符串，以 `Text(verbatim:)` 显示，避免再次查表造成混合语言。
 struct CardSection<Content: View, Trailing: View>: View {
-    let title: LocalizedStringKey
+    let title: String
     let systemImage: String
-    let help: LocalizedStringKey?
+    let help: String?
     let trailing: () -> Trailing
     @ViewBuilder var content: () -> Content
 
     @Environment(\.theme) private var theme
 
-    init(title: LocalizedStringKey,
+    init(title: String,
          systemImage: String,
-         help: LocalizedStringKey? = nil,
+         help: String? = nil,
          @ViewBuilder trailing: @escaping () -> Trailing,
          @ViewBuilder content: @escaping () -> Content) {
         self.title = title
@@ -27,29 +28,31 @@ struct CardSection<Content: View, Trailing: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 8) {
             header
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18)
+        // 与 CollapsibleCard 相同的头部尺寸与内边距
+        .padding(.horizontal, 18)
+        .padding(.vertical, 11)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .glassEffect(.regular, in: cardShape)
+        .dvGlass(in: cardShape)
     }
 
     private var header: some View {
         HStack(spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(theme.accent.opacity(0.15))
                 Image(systemName: systemImage)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(theme.accent)
             }
-            .frame(width: 30, height: 30)
+            .frame(width: 26, height: 26)
 
-            Text(title)
-                .font(.system(size: 16, weight: .semibold))
+            Text(verbatim: title)
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(theme.primaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -59,38 +62,18 @@ struct CardSection<Content: View, Trailing: View>: View {
             trailing()
 
             if let help {
-                HelpButton(help)
+                HelpButton(help, compact: true)
             }
         }
     }
 }
 
 extension CardSection where Trailing == EmptyView {
-    init(title: LocalizedStringKey,
+    init(title: String,
          systemImage: String,
-         help: LocalizedStringKey? = nil,
+         help: String? = nil,
          @ViewBuilder content: @escaping () -> Content) {
         self.init(title: title, systemImage: systemImage, help: help,
                   trailing: { EmptyView() }, content: content)
     }
-}
-
-private struct HelpButton: View {
-    let key: LocalizedStringKey
-    @State private var show = false
-    @Environment(\.theme) private var theme
-    var body: some View {
-        Button { show.toggle() } label: {
-            Image(systemName: "questionmark")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(theme.secondaryText)
-                .frame(width: 22, height: 22)
-                .background(Circle().fill(theme.controlBackground))
-                .overlay(Circle().strokeBorder(theme.cardBorder, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(L("help")))
-        .popover(isPresented: $show) { Text(key).padding().frame(width: 220) }
-    }
-    init(_ key: LocalizedStringKey) { self.key = key }
 }

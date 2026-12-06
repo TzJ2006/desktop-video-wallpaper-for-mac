@@ -6,21 +6,15 @@
 //
 
 import SwiftUI
-import ServiceManagement
 import AppKit
 
 @main
 struct desktop_videoApp: App {
     static var shared: desktop_videoApp?
 
-    /// 缓存视频文件的最大大小限制（单位 GB）
-    // periphery:ignore - reserved for future
-    @AppStorage("maxVideoFileSizeInGB") var maxVideoFileSizeInGB: Double = 1.0
-
-    // 关联 AppDelegate，所有"打开主窗口"或"打开偏好窗口"逻辑都在 AppDelegate 中处理
+    // 关联 AppDelegate，所有"打开主窗口"逻辑都在 AppDelegate 中处理（偏好设置即主窗口的「通用」页）
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-    // 这些 AppStorage 只在菜单命令里保持最新状态，不直接绑定到 PreferencesView
     // periphery:ignore - reserved for future
     @AppStorage("launchAtLogin")     private var launchAtLogin:     Bool = true
 
@@ -29,8 +23,10 @@ struct desktop_videoApp: App {
     }
 
     var body: some Scene {
+        // App 至少需要一个场景；主窗口由 AppDelegate 以 AppKit 创建，这里只保留空的 Settings 场景承载菜单命令。
+        // 下方替换了 .appSettings 菜单组，⌘, 不会打开这个空窗口。
         SwiftUI.Settings {
-            PreferencesView()
+            EmptyView()
         }
         .commands {
             // Replace the About menu item
@@ -40,20 +36,25 @@ struct desktop_videoApp: App {
                 }
             }
 
-            // Replace the default Settings menu to prevent conflicts
+            // 替换默认的 Settings 菜单项：⌘, 打开主窗口并切到「通用」设置页
             CommandGroup(replacing: .appSettings) {
                 Button(L("Preferences")) {
-                    AppDelegate.openPreferencesWindow() // 调用AppDelegate中的方法
+                    AppDelegate.shared?.openPreferences()
                 }
                 .keyboardShortcut(",", modifiers: [.command])
             }
             // Screensaver command with centralised key binding
             CommandGroup(after: .appSettings) {
                 Button(L("StartScreensaver")) {
-                    AppDelegate.shared?.manualRunScreensaver()
+                    ScreensaverController.shared.startManually()
                 }
                 .keyboardShortcut(KeyEquivalent(KeyBindings.startScreensaverKey.first ?? "s"),
                                    modifiers: eventModifiers(from: KeyBindings.startScreensaverModifiers))
+
+                Button(L("MiniController")) {
+                    MiniControllerWindowController.shared.toggle()
+                }
+                .keyboardShortcut("m", modifiers: [.command, .option])
             }
         }
     }
@@ -69,246 +70,21 @@ struct desktop_videoApp: App {
         dlog("showAboutDialog")
         let alert = NSAlert()
         alert.messageText = ""
-        // Safer icon loading
-        if let iconPath = Bundle.main.path(forResource: "512", ofType: "png") {
-            alert.icon = NSImage(contentsOfFile: iconPath)
-        }
+        // 图标位于资源目录的 AppIcon 图标集中，Bundle 里没有独立的 512.png；直接取应用图标
+        alert.icon = NSApp.applicationIconImage
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
         let build   = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "Unknown"
+        // 预览标签单独存放在 Info.plist 的 DVPreviewTag（MARKETING_VERSION 保持纯数字）
+        let tag = (Bundle.main.infoDictionary?["DVPreviewTag"] as? String).map { " " + $0 } ?? ""
         alert.informativeText = """
         Desktop Video Wallpaper
-        Version \(version) (\(build))
+        Version \(version)\(tag) (\(build))
 
         Presented by TzJ
         Created Just For You~
         """
         alert.runModal()
     }
-}
-
-/// **首选项面板**：在 Settings 窗口中显示，修改延迟到"确认"后才写入
-struct PreferencesView: View {
-    // 真正存储的 AppStorage
-    @AppStorage("launchAtLogin")     private var launchAtLoginStorage:     Bool = true
-    @AppStorage("globalMute")        private var globalMuteStorage:        Bool = false
-    @AppStorage("selectedLanguage")  private var languageStorage:          String = "system"
-    @AppStorage("screensaverEnabled") private var screensaverEnabledStorage: Bool = false
-    @AppStorage("screensaverDelayMinutes") private var screensaverDelayMinutesStorage: Double = 5.0
-    @AppStorage("maxVideoFileSizeInGB") private var maxVideoFileSizeInGBStorage: Double = 1.0
-
-    // Inject global app state to read/write playback mode
-    @ObservedObject private var appState = AppState.shared
-
-    // 本地 State，用于暂存用户在界面上的修改
-    @State private var launchAtLogin:     Bool = true
-    @State private var globalMute:        Bool = false
-    @State private var selectedLanguage:  String = "system"
-    @State private var idlePauseSensitivity:  Double = 50.0
-    @State private var screensaverEnabled: Bool = false
-    @State private var screensaverDelayMinutes: Double = 5.0
-    @State private var maxVideoFileSizeInGB: Double = 1.0
-    @State private var playbackMode: AppState.PlaybackMode = .alwaysPlay
-
-    // 原始值缓存，用于恢复
-    @State private var originalLaunchAtLogin:     Bool = true
-    @State private var originalGlobalMute:        Bool = false
-    @State private var originalSelectedLanguage:  String = "system"
-    @State private var originalidlePauseSensitivity:  Double = 50.0
-    @State private var originalScreensaverEnabled: Bool = false
-    @State private var originalScreensaverDelayMinutes: Double = 5.0
-    @State private var originalMaxVideoFileSizeInGB: Double = 1.0
-    @State private var originalPlaybackMode: AppState.PlaybackMode = .alwaysPlay
-
-    /// 是否有未保存的更改
-    private var hasChanges: Bool {
-        launchAtLogin != launchAtLoginStorage
-        || globalMute != globalMuteStorage
-        || selectedLanguage != languageStorage
-        || idlePauseSensitivity != appState.idlePauseSensitivity
-        || screensaverEnabled != screensaverEnabledStorage
-        || screensaverDelayMinutes != screensaverDelayMinutesStorage
-        || maxVideoFileSizeInGB != maxVideoFileSizeInGBStorage
-        || playbackMode != appState.playbackMode
-    }
-
-    /// 是否需要重启应用才能完全生效
-    private var requiresRestart: Bool {
-        // 语言、屏幕同步等需要重建窗口；播放模式 / 静音等则可即时生效
-        launchAtLogin != launchAtLoginStorage
-        || selectedLanguage != languageStorage
-        || screensaverEnabled != screensaverEnabledStorage
-        || screensaverDelayMinutes != screensaverDelayMinutesStorage
-        || maxVideoFileSizeInGB != maxVideoFileSizeInGBStorage
-    }
-
-    // 注入 LanguageManager
-    // periphery:ignore - reserved for future
-    @ObservedObject private var languageManager = LanguageManager.shared
-
-    // 注入 ThemeManager：偏好设置窗口随主题实时变换外观
-    @ObservedObject private var themeManager = ThemeManager.shared
-
-    var body: some View {
-        ZStack {
-            VStack(spacing: 18) { // 增大行间距
-                Toggle(L("GlobalMute"), isOn: $globalMute)
-                Toggle(L("LaunchAtLogin"), isOn: $launchAtLogin)
-
-                HStack {
-                    Text(L("Language"))
-                    Picker(selection: $selectedLanguage, label: EmptyView()) {
-                        ForEach(SupportedLanguage.allCases) { lang in
-                            Text(lang.displayName).tag(lang.rawValue)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .frame(width: 120)
-                }
-                .padding(.top, 10)
-
-                Toggle(L("EnableScreenSaver"), isOn: $screensaverEnabled)
-                    .padding(.top, 10)
-
-                HStack {
-                    Text(L("ScreenSaverDelay"))
-                    TextField("5", value: $screensaverDelayMinutes, formatter: NumberFormatter())
-                        .frame(width: 40)
-                    Text(L("MinutetoSaver")).font(.system(size: 14)) // 小字体
-                }
-                .disabled(!screensaverEnabled)
-
-                // 播放模式
-                VStack {
-                    Text(L("PlaybackMode"))
-                    Picker(selection: $playbackMode, label: EmptyView()) {
-                        Text(L("PlaybackAlways")).tag(AppState.PlaybackMode.alwaysPlay)
-                        Text(L("PlaybackAuto")).tag(AppState.PlaybackMode.automatic)
-                        Text(L("PlaybackPowerSave")).tag(AppState.PlaybackMode.powerSave)
-                        Text(L("PlaybackPowerSavePlus")).tag(AppState.PlaybackMode.powerSavePlus)
-                        Text(L("PlaybackStatic")).tag(AppState.PlaybackMode.stationary)
-                    }
-                    .pickerStyle(.automatic)
-                }
-                .padding(.top, 10)
-
-                HStack {
-                    Text(L("idlePauseSensitivity"))
-                    TextField("50", value: $idlePauseSensitivity, formatter: NumberFormatter())
-                        .frame(width: 40)
-                }
-                .disabled(!screensaverEnabled)
-
-                HStack {
-                    Text(L("MaxVideoFileSizeGB"))
-                    TextField("1.0", value: $maxVideoFileSizeInGB, formatter: NumberFormatter())
-                        .frame(width: 50)
-                    Text(L("GB")).font(.system(size: 14)) // 小字体
-                }
-                .padding(.top, 10)
-                
-                HStack {
-                    Button(L("Confirm")) {
-                        if requiresRestart {
-                            desktop_videoApp.showRestartAlert {
-                                confirmChanges()
-                            } onDiscard: {
-                                loadStoredValues()
-                            }
-                        } else {
-                            confirmChanges()
-                        }
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(!hasChanges)
-                }
-                .padding(.top, 10)
-            }
-            .font(.system(size: 18)) // 将所有子视图的字体统一设置为18pt
-        }
-        .fixedSize()
-        .frame(minWidth: 360, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity) // 增大窗口最小尺寸
-        .padding(24)
-        .applyTheme(themeManager)
-        .onAppear {
-            // 首次出现时缓存原始值
-            originalLaunchAtLogin = launchAtLoginStorage
-            originalGlobalMute = globalMuteStorage
-            originalSelectedLanguage = languageStorage
-            originalidlePauseSensitivity = appState.idlePauseSensitivity
-            originalScreensaverEnabled = screensaverEnabledStorage
-            originalScreensaverDelayMinutes = screensaverDelayMinutesStorage
-            originalMaxVideoFileSizeInGB = maxVideoFileSizeInGBStorage
-            originalPlaybackMode = appState.playbackMode
-            // 默认灵敏度对齐为 50%（旧值 0/未设时回落到 50）
-            idlePauseSensitivity = originalidlePauseSensitivity == 0 ? 50.0 : originalidlePauseSensitivity
-            maxVideoFileSizeInGB = max(0.1, originalMaxVideoFileSizeInGB)
-            playbackMode = originalPlaybackMode
-            loadStoredValues()
-        }
-    }
-
-    private func loadStoredValues() {
-        dlog("loadStoredValues")
-        launchAtLogin = originalLaunchAtLogin
-        globalMute = originalGlobalMute
-        selectedLanguage = originalSelectedLanguage
-        idlePauseSensitivity = originalidlePauseSensitivity == 0 ? 50.0 : originalidlePauseSensitivity
-        screensaverEnabled = originalScreensaverEnabled
-        screensaverDelayMinutes = originalScreensaverDelayMinutes
-        maxVideoFileSizeInGB = originalMaxVideoFileSizeInGB
-        playbackMode = originalPlaybackMode
-    }
-
-    private func confirmChanges() {
-        dlog("confirmChanges")
-        // 只保存设置到 AppStorage，但不立即应用
-        launchAtLoginStorage = launchAtLogin
-        globalMuteStorage = globalMute
-        languageStorage = selectedLanguage
-        screensaverEnabledStorage = screensaverEnabled
-        screensaverDelayMinutesStorage = screensaverDelayMinutes
-        maxVideoFileSizeInGBStorage = maxVideoFileSizeInGB
-
-        appState.idlePauseSensitivity = idlePauseSensitivity
-
-        appState.playbackMode = playbackMode
-
-        if launchAtLogin != launchAtLoginStorage {
-            handleLaunchAtLoginChange()
-        }
-
-        desktop_videoApp.applyGlobalMute(globalMute)
-    }
-
-    private func handleLaunchAtLoginChange() {
-        dlog("handleLaunchAtLoginChange")
-        guard #available(macOS 13.0, *) else {
-            let alert = NSAlert()
-            alert.messageText = L("UnsupportedVersion")
-            alert.informativeText = L("UnsupportedLaunchAtLogin")
-            alert.alertStyle = .warning
-            alert.runModal()
-            launchAtLogin = launchAtLoginStorage
-            return
-        }
-
-        do {
-            if launchAtLogin {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-            launchAtLoginStorage = launchAtLogin
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = NSLocalizedString(L("LaunchAtLoginFailed"), comment: "")
-            alert.informativeText = error.localizedDescription
-            alert.alertStyle = .warning
-            alert.runModal()
-            launchAtLogin = launchAtLoginStorage
-        }
-    }
-
 }
 
 // Utility to convert NSEvent.ModifierFlags to SwiftUI EventModifiers
@@ -327,32 +103,18 @@ extension desktop_videoApp {
         dlog("restartApplication")
         let appURL = Bundle.main.bundleURL
 
-        if #available(macOS 14.0, *) {
-            // Modern API for macOS 14+
-            let config = NSWorkspace.OpenConfiguration()
-            config.activates = true
-            NSWorkspace.shared.openApplication(at: appURL,
-                                              configuration: config) { _, err in
-                if let err = err {
-                    errorLog("Failed to relaunch app: \(err.localizedDescription)")
-                }
-                // Give the new instance a moment to start before we quit.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    NSApp.terminate(nil)
-                }
+        // 必须新建实例：对正在运行的自身调用 openApplication 默认只会激活当前实例，退出后便不会重新启动
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = true
+        config.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: appURL, configuration: config) { _, err in
+            if let err = err {
+                errorLog("Failed to relaunch app: \(err.localizedDescription)")
             }
-        } else {
-            // Fallback for older versions using modern API
-            let config = NSWorkspace.OpenConfiguration()
-            config.activates = true
-            config.createsNewApplicationInstance = true
-            NSWorkspace.shared.openApplication(at: appURL, configuration: config) { _, err in
-                if let err = err {
-                    errorLog("Failed to relaunch app: \(err.localizedDescription)")
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    NSApp.terminate(nil)
-                }
+            // 新实例已由系统启动（completion 在启动后回调）；稍等片刻再退出，让新实例完成初始化。
+            // 等待的是另一个进程，无法显式排序，保留短延迟。
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                NSApp.terminate(nil)
             }
         }
     }

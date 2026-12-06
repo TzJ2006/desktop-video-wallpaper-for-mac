@@ -21,7 +21,7 @@ enum SupportedLanguage: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-            case .system: return "系统默认"
+            case .system: return L("LanguageSystem")
             case .english: return "English"
             case .chinese: return "简体中文"
             case .traditional: return "繁體中文"
@@ -39,19 +39,31 @@ class LanguageManager: ObservableObject {
     /// 当前用户选择的语言，`system` 表示跟随系统语言
     @AppStorage("selectedLanguage") var selectedLanguage: String = "system"
 
+    /// 已解析的语言 Bundle 缓存（语言代码 → Bundle）。`L()` 每个视图 body 会被调用几十次，
+    /// 不再每次都做 `.lproj` 路径查找并新建 Bundle；语言切换时按新代码重新解析。
+    private let bundleLock = NSLock()
+    private var cachedLanguage: String?
+    private var cachedBundle: Bundle = .main
+
     /// 根据 `selectedLanguage` 返回对应的 `Bundle`
     /// - 如果选择跟随系统，则直接返回 `Bundle.main`
-    /// - 如果指定了其它语言，则从 `.lproj` 目录构造 Bundle
+    /// - 如果指定了其它语言，则从 `.lproj` 目录构造 Bundle（结果按语言代码缓存）
     var bundle: Bundle {
-        guard selectedLanguage != "system" else {
-            return .main
-        }
-
-        if let path = Bundle.main.path(forResource: selectedLanguage, ofType: "lproj"),
+        let language = selectedLanguage
+        bundleLock.lock(); defer { bundleLock.unlock() }
+        if language == cachedLanguage { return cachedBundle }
+        let resolved: Bundle
+        if language != "system",
+           let path = Bundle.main.path(forResource: language, ofType: "lproj"),
            let customBundle = Bundle(path: path) {
-            return customBundle
+            resolved = customBundle
+        } else {
+            resolved = .main
         }
-        return .main
+        cachedLanguage = language
+        cachedBundle = resolved
+        dlog("LanguageManager resolved bundle for \(language)")
+        return resolved
     }
 
     /// 根据当前语言获取本地化字符串

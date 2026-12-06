@@ -9,7 +9,7 @@ struct AppMainWindow: View {
     static let minWidth: CGFloat = sidebarWidth + dividerWidth + contentMinWidth
     static let minHeight: CGFloat = 600
 
-    @StateObject private var vm = AppViewModel()
+    @ObservedObject private var vm = AppViewModel.shared
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -29,7 +29,6 @@ struct AppMainWindow: View {
                 VStack(alignment: .center, spacing: 16) {
                     switch vm.selection {
                     case .wallpaper: WallpaperView()
-                    case .playback: PlaybackSettingsView()
                     case .history:  HistoryView()
                     case .general:  GeneralSettingsView()
                     }
@@ -38,6 +37,8 @@ struct AppMainWindow: View {
                 .padding(.vertical, 24)
                 .frame(maxWidth: .infinity)
             }
+            // 隐藏右侧滚动条（仍可用触控板 / 滚轮滚动），避免常显滑块破坏玻璃界面
+            .scrollIndicators(.never)
             .frame(maxHeight: .infinity)
         }
         .frame(minWidth: Self.minWidth, minHeight: Self.minHeight)

@@ -1,3 +1,18 @@
-.dmg
-releases
+# 发布产物
+*.dmg
+releases/
+
+# macOS
 .DS_Store
+
+# Xcode 个人状态与构建产物
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# 本地 Claude 设置
+.claude/settings.local.json
+
+# 审计前的本地源码备份
+.audit-backup/

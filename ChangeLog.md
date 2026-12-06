@@ -10,6 +10,8 @@ Jump to · 跳转： [5.0 Preview](#version-50-preview-1206-2026-12-06) · [4.1]
 
 ### Version 5.0 Preview 1206 (2026-12-06)
 
+- 修复壁纸库缩略图右下角的类型标签（视频 / 图片 / 网页）被裁掉一截：缩略图按填充放大后比磁贴大，标签跟着对齐到了磁贴之外；队列徽标与多选勾选圈同样受影响，一并修复
+- Fix the type badge (Video / Image / Web) in the corner of library thumbnails being cut off: the thumbnail is larger than the tile after aspect-fill, and the badge was aligned to the image edge outside the tile; the queue badge and the multi-select check mark were affected the same way and are fixed too
 - 自动连播改为「播放队列」模式并与壁纸库分开：每块屏幕有自己的队列，连播只播放队列里的内容；可从壁纸库拖入、右键「加入队列 / 下一个播放」、用「选择」多选后一次加入，也可「加入整个壁纸库」；队列内可拖动排序、点按立即播放、移除、清空；支持顺序 / 随机，连播运行中编辑队列不打断当前项。升级前连播已开启的用户，原连播内容会自动放入队列
 - The slideshow now plays a per-screen play queue that is separate from the library: add items by dragging from the library, with "Add to Queue" / "Play Next" in the context menu, by multi-selecting with "Select", or with "Add Entire Library"; reorder by dragging, click to play now, remove or clear; sequential or shuffle order, and editing the queue while it runs does not interrupt the current item. If the slideshow was on before the update, its items are put into the queue automatically
 - 播放模式与连播设置（开关、顺序、循环、图片间隔）改为每块屏幕各自一份；没有单独设置过的屏幕沿用原来的全局值

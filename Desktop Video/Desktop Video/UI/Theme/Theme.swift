@@ -7,8 +7,8 @@
 //
 //  与早期「经典 / 玻璃深色」两套独立主题不同，现在全 App 统一一套
 //  「liquid glass」设计——半透明磨砂玻璃 + 整窗模糊透出桌面，
-//  仅由「外观」（跟随系统 / 浅色 / 深色）驱动明暗。主界面采用 macOS 26
-//  原生 Liquid Glass（`.glassEffect` / `GlassEffectContainer`）。
+//  仅由「外观」（跟随系统 / 浅色 / 深色）驱动明暗。macOS 26 上采用原生 Liquid Glass，
+//  macOS 14/15 自动退化为系统材质——统一经 `GlassCompat.swift` 的 `dvGlass` / `DVGlassContainer`。
 //
 
 import SwiftUI
@@ -18,14 +18,8 @@ import SwiftUI
 /// 一套外观的全部「设计 token」。
 /// 作用范围仅限 App 的设置 / 主界面 UI，不影响壁纸窗口、屏保时钟等独立外观。
 struct ThemeTokens {
-    // MARK: 外观
-    /// 驱动 `.preferredColorScheme`；`nil` 表示跟随系统明暗。
-    var colorScheme: ColorScheme?
-
     // MARK: 表面（材质或纯色，统一用 AnyShapeStyle 承载）
-    /// 主内容滚动区背景。玻璃设计下为透明——直接透出整窗玻璃底层。
-    var windowBackground: AnyShapeStyle
-    /// 侧边栏背景。
+    /// 侧边栏背景（AppMainWindow 读取）。
     var sidebarBackground: AnyShapeStyle
     /// 卡片（CardSection / 分组设置框）背景。
     var cardBackground: AnyShapeStyle
@@ -44,11 +38,6 @@ struct ThemeTokens {
     var accent: Color
     var errorText: Color
 
-    // MARK: 内容类型色（网页 / 视频 / 图片）
-    var contentTypeWeb: Color
-    var contentTypeVideo: Color
-    var contentTypeImage: Color
-
     // MARK: 线条 / 边框 / 选中
     var cardBorder: Color
     var tileBorder: Color
@@ -59,9 +48,9 @@ struct ThemeTokens {
     var tileCornerRadius: CGFloat
     var previewCornerRadius: CGFloat
 
-    /// 内容类型前景色。
+    /// 内容类型前景色（网页紫 / 视频蓝 / 图片绿，明暗外观相同）。
     func contentTypeColor(isWeb: Bool, isVideo: Bool) -> Color {
-        isWeb ? contentTypeWeb : (isVideo ? contentTypeVideo : contentTypeImage)
+        isWeb ? .purple : (isVideo ? .blue : .green)
     }
 
     /// 内容类型徽标背景色（前景色的低透明度版本）。
@@ -92,12 +81,12 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// 该外观对应的设计 token：统一玻璃设计 + 对应明暗。
-    var tokens: ThemeTokens {
+    /// 用户强制的明暗；「跟随系统」时为 nil。
+    var forcedColorScheme: ColorScheme? {
         switch self {
-        case .system: return .glass(nil)
-        case .light:  return .glass(.light)
-        case .dark:   return .glass(.dark)
+        case .system: return nil
+        case .light:  return .light
+        case .dark:   return .dark
         }
     }
 }
@@ -105,16 +94,15 @@ enum AppTheme: String, CaseIterable, Identifiable {
 // MARK: - 玻璃预设
 
 extension ThemeTokens {
-    /// 统一的 Liquid Glass 设计 token。三档外观共用，仅 `colorScheme` 不同。
+    /// 统一的 Liquid Glass 设计 token——唯一的 token 计算入口。三档外观共用，仅明暗不同。
+    /// 明暗必须是「实际生效」的值（不能传 nil 再默认浅色），由 ThemeManager / ThemeApplier 解析后传入。
     ///
-    /// 卡片/侧栏等表面由 `.glassEffect` 渲染，再用轻 tint 把浅色外观提亮。
-    static func glass(_ scheme: ColorScheme?) -> ThemeTokens {
+    /// 卡片/侧栏等表面由 `dvGlass`（原生玻璃或系统材质）渲染，再用轻 tint 把浅色外观提亮。
+    static func glass(_ scheme: ColorScheme) -> ThemeTokens {
         let isDark = scheme == .dark
         let groupedSurface = isDark ? Color.white.opacity(0.08) : Color.white.opacity(0.54)
 
         return ThemeTokens(
-            colorScheme: scheme,
-            windowBackground: AnyShapeStyle(Color.clear),
             sidebarBackground: AnyShapeStyle(Color.clear),
             cardBackground: AnyShapeStyle(groupedSurface),
             controlBackground: AnyShapeStyle(groupedSurface),
@@ -125,9 +113,6 @@ extension ThemeTokens {
             secondaryText: .secondary,
             accent: .accentColor,
             errorText: .red,
-            contentTypeWeb: .purple,
-            contentTypeVideo: .blue,
-            contentTypeImage: .green,
             cardBorder: Color.primary.opacity(0.10),
             tileBorder: Color.primary.opacity(0.12),
             selectionFill: Color.accentColor.opacity(0.18),
@@ -141,7 +126,9 @@ extension ThemeTokens {
 // MARK: - Environment 注入
 
 private struct ThemeTokensKey: EnvironmentKey {
-    static let defaultValue: ThemeTokens = .glass(nil)
+    /// 未经 `applyTheme` 注入的视图层级（理论上不应出现）也按当前实际明暗取 token，
+    /// 不再静默退回浅色——否则深色外观下会出现浅色底 + 白字。
+    static var defaultValue: ThemeTokens { ThemeManager.shared.tokens }
 }
 
 extension EnvironmentValues {

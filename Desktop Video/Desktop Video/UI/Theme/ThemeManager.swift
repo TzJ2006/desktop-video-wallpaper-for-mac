@@ -25,55 +25,48 @@ final class ThemeManager: ObservableObject {
         }
     }
 
-    /// 系统实际明暗（仅在「跟随系统」时用于驱动 SwiftUI 刷新）。
+    /// 系统实际明暗：以 `NSApp.effectiveAppearance`（KVO）为唯一来源，
+    /// 不依赖任何窗口回报——主窗口关闭 / 最小化时迷你控制器也能跟随系统明暗切换。
     @Published private(set) var systemColorScheme: ColorScheme
 
     /// 当前生效的明暗（跟随系统时取系统值，否则取用户指定值）。
     var resolvedColorScheme: ColorScheme {
-        switch current {
-        case .system: return systemColorScheme
-        case .light:  return .light
-        case .dark:   return .dark
-        }
+        current.forcedColorScheme ?? systemColorScheme
     }
 
-    /// 当前外观的设计 token，供注入 `\.theme` 环境使用。
-    var tokens: ThemeTokens { tokens(for: current) }
+    /// 当前外观的设计 token（未经 `applyTheme` 注入时的环境默认值也取这里）。
+    var tokens: ThemeTokens { .glass(resolvedColorScheme) }
 
     private static let storageKey = "selectedTheme"
-    private var appearanceObserver: NSObjectProtocol?
+    /// `NSApp.effectiveAppearance` 的 KVO 观察令牌。
+    private var appearanceObservation: NSKeyValueObservation?
 
     private init() {
         let raw = UserDefaults.standard.string(forKey: Self.storageKey)
         self.current = Self.resolve(raw)
         self.systemColorScheme = Self.readSystemColorScheme()
-        appearanceObserver = DistributedNotificationCenter.default().addObserver(
-            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleSystemAppearanceChange()
+        // 初始化可能早于 NSApp（SwiftUI App 结构体初始化阶段）：待主队列下一轮 NSApp 已存在时再挂 KVO
+        DispatchQueue.main.async { [weak self] in
+            self?.startObservingAppAppearance()
         }
     }
 
-    deinit {
-        if let appearanceObserver {
-            DistributedNotificationCenter.default().removeObserver(appearanceObserver)
+    /// 观察 App 的实际外观。App 本身从不设置 `NSApp.appearance`，故它始终反映系统明暗；
+    /// 用户强制的浅色 / 深色只作用在各窗口上，不会污染这里。
+    private func startObservingAppAppearance() {
+        guard appearanceObservation == nil, let app = NSApp else { return }
+        appearanceObservation = app.observe(\.effectiveAppearance, options: [.initial, .new]) { [weak self] _, _ in
+            // KVO 回调线程不保证为主线程；@Published 的变化须在主线程发布
+            DispatchQueue.main.async {
+                self?.handleSystemAppearanceChange()
+            }
         }
     }
 
-    func tokens(for theme: AppTheme) -> ThemeTokens {
-        switch theme {
-        case .system: return .glass(systemColorScheme)
-        case .light:  return .glass(.light)
-        case .dark:   return .glass(.dark)
-        }
-    }
-
-    /// 将当前外观同步到所有已跟踪的主窗口（NSAppearance + 标题栏材质）。
+    /// 将当前外观同步到主窗口与迷你控制器面板（NSAppearance）。
     func applyWindowAppearance() {
         DispatchQueue.main.async {
-            AppDelegate.shared?.syncMainWindowAppearance()
+            AppDelegate.shared?.syncThemedWindowsAppearance()
         }
     }
 
@@ -98,20 +91,41 @@ final class ThemeManager: ObservableObject {
         }
     }
 
+    /// 读取系统当前明暗。
+    /// `ThemeManager.shared` 可能早于 `NSApp` 创建，此时不能把「读不到」当成浅色——
+    /// 否则深色系统下会套用浅色 token。因此 `NSApp` 不可用时回退到全局偏好 `AppleInterfaceStyle`。
     private static func readSystemColorScheme() -> ColorScheme {
-        let match = NSApp?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua])
-        return match == .darkAqua ? .dark : .light
+        if let app = NSApp {
+            let match = app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua])
+            return match == .darkAqua ? .dark : .light
+        }
+        let style = UserDefaults.standard.string(forKey: "AppleInterfaceStyle")
+        return style?.caseInsensitiveCompare("Dark") == .orderedSame ? .dark : .light
+    }
+}
+
+/// 主题注入修饰器：token 的明暗取自 SwiftUI 环境中「实际生效」的 colorScheme，
+/// 而不是另行缓存的系统值，二者永远不会不一致。
+private struct ThemeApplier: ViewModifier {
+    @ObservedObject var manager: ThemeManager
+    @Environment(\.colorScheme) private var environmentScheme
+
+    func body(content: Content) -> some View {
+        let forced = manager.current.forcedColorScheme
+        content
+            .environment(\.theme, .glass(forced ?? environmentScheme))
+            .preferredColorScheme(forced)
     }
 }
 
 extension View {
     /// 在视图根部应用当前主题：注入 token 环境 + 设定明暗外观。
+    /// 每个独立窗口（主窗口、迷你控制器面板）的根视图都必须调用，否则子树读到的是环境默认值。
     /// 调用方需以 `@ObservedObject` 持有该 manager，主题切换才能实时刷新。
+    /// 不再用 `.id` 强制重建整棵视图：环境值与 `preferredColorScheme` 的变化已能驱动刷新，
+    /// 重建会重置侧边栏选中页、重启缩略图任务并重载网页预览。
     func applyTheme(_ manager: ThemeManager) -> some View {
-        self
-            .environment(\.theme, manager.tokens)
-            .preferredColorScheme(manager.resolvedColorScheme)
-            .id("\(manager.current.rawValue)-\(manager.resolvedColorScheme)")
+        modifier(ThemeApplier(manager: manager))
     }
 }
 

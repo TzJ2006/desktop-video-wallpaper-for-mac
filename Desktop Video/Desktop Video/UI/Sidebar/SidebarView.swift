@@ -4,7 +4,6 @@ import AppKit
 
 struct SidebarView: View {
     @Binding var selection: SidebarSelection
-//    @ObservedObject private var languageManager = LanguageManager.shared
     var body: some View {
         VStack(spacing: 8) {
             VStack {
@@ -20,13 +19,11 @@ struct SidebarView: View {
             ForEach(SidebarSelection.allCases, id: \.self) { item in
                 switch item {
                 case .wallpaper:
-                    SidebarItem(icon: "sparkles", name: LocalizedStringKey(L("Wallpaper")), selection: item, current: $selection)
-                case .playback:
-                    SidebarItem(icon: "bolt.circle", name: LocalizedStringKey(L("Playback")), selection: item, current: $selection)
+                    SidebarItem(icon: "sparkles", name: L("Wallpaper"), selection: item, current: $selection)
                 case .history:
-                    SidebarItem(icon: "clock.arrow.circlepath", name: LocalizedStringKey(L("History")), selection: item, current: $selection)
+                    SidebarItem(icon: "clock.arrow.circlepath", name: L("History"), selection: item, current: $selection)
                 case .general:
-                    SidebarItem(icon: "gearshape", name: LocalizedStringKey(L("General")), selection: item, current: $selection)
+                    SidebarItem(icon: "gearshape", name: L("General"), selection: item, current: $selection)
                 }
             }
             Spacer()
