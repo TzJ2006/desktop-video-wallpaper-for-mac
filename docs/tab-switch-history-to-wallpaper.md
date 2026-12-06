@@ -46,14 +46,21 @@
 | **B. 缩略图落盘持久化** | 沙盒 `Caches/Thumbnails` 按缓存键存 PNG，内存未命中先查磁盘。扛住 NSCache 驱逐 + 跨重启复用 | 中 | ✅ 已实施（2026-06-15） |
 | **C. 缓存失败结果 + 先查可访问性** | 对不可读文件记「失败」标记，配合 `MediaAccess.isAccessible` 预检跳过解码，不再反复敲 AVFoundation/ImageIO | 低 | ✅ 已实施（2026-06-15） |
 | **D. 画廊状态不随切页销毁** | 把已加载 `NSImage` 放进共享 `ObservableObject`，重建视图直接复用 | 中 | 待定 |
-| **E. 网页预览截图缓存** | `WKWebView` 渲染一次后 `takeSnapshot` 存图，之后显示静态图而非重载整页 | 中 | 待定 |
+| **E. 网页预览截图缓存** | `WKWebView` 渲染一次后 `takeSnapshot` 存图，之后显示静态图而非重载整页 | 中 | ✅ 已实施（改为截取正在运行的壁纸 WebView，见下方「现状更新」） |
 
 **已完成 A + B + C**（均在 `ThumbnailGenerator.swift`）：
 - **A**：引入 `canonicalSize=480×300`，公开入口去掉 `size` 参数、缓存键去掉尺寸维度，三个界面共用同一张缩略图。
 - **B**：命中顺序改为 内存 → 磁盘 → 解码；磁盘按缓存键 SHA256 存 PNG 到沙盒 `Caches/Thumbnails`，128MB 上限按最旧优先清理，写入走后台串行队列。
 - **C**：`cached()` 在缓存未命中时先 `MediaAccess.isAccessible` 预检，不可读 / 解码失败记入负缓存直接跳过；负缓存在 `WallpaperContentDidChange`（重新授权后必触发）时清空以便恢复重试。这同时修复了第四节「画廊绕过可访问性检查」导致的反复报错。
 
-仍可后续做 D（画廊状态不随切页销毁）、E（网页预览截图缓存）。
+仍可后续做 D（画廊状态不随切页销毁）。
+
+**现状更新（2026-12-06，以代码为准）**：
+- **B**：缓存键只用 URL（不含尺寸 / 修改时间）；磁盘文件名为 `v2-<SHA256(URL)>`（.jpg / .png），旁车 `.mtime` 记录渲染时源文件修改时间，能读到当前修改时间且不一致时作废重渲染；非 `v2-` 前缀的旧文件在启动清理时删除。
+- **C**：负缓存带有效期（不可访问 20 秒、解码失败 60 秒）；`wallpaperContentDidChange` 只清除各屏当前壁纸 URL 的负缓存，卷挂载 / 应用激活时全部清空，重新授权成功时按 URL `clearNegative(for:)`。
+- **E**：网页预览不再新建 `WKWebView`，而是对正在运行的壁纸 WebView 截图（暂停冻结时取冻结快照），经 `ThumbnailGenerator.storeWebSnapshot` 存入内存 + 磁盘缓存。
+- 条目同时离开壁纸库与历史时，`ThumbnailGenerator.removeCached(for:)` 删除其内存 / 磁盘缩略图。
+- 第一节中的「`refreshStateFromManager()` → `syncInitialState()`」已不存在：界面现在直接观察 `ScreenWallpaperState`（`uiState(forScreenID:)`）。
 
 ## 四、附带发现：画廊绕过了「可访问性检查」（次要问题）
 

@@ -1,14 +1,23 @@
 import SwiftUI
 import AppKit
-import UniformTypeIdentifiers
 
-/// 「自动连播」+「播放列表」两张并排卡片（等宽等高）。
-/// 左卡：开关（在卡片头部）+ 顺序 / 循环 / 图片切换间隔；右卡：播放列表（加文件/文件夹、列表、清空）。
+/// 「墙纸」页上的自动连播折叠栏：所选显示器播放它自己的队列，连播设置按显示器保存
+/// （跟随其它显示器时整张卡片隐藏，由根显示器驱动）。
+/// 头部：状态摘要（已关闭 / 项数 + 随机）+ 开关；打开开关时自动展开，让队列可见。
+/// 展开：连播打开时先是顺序（队列顺序 / 随机）、循环、图片切换间隔，然后是播放队列（`PlayQueueList`）。
+/// 整张卡片（收起或展开）都接收从画廊拖来的壁纸：放下即加入该屏队列的末尾（放在某一行上则插到那一行之前）。
 struct SlideshowSettingsView: View {
-    @ObservedObject private var appState = AppState.shared
-    @ObservedObject private var playlist = PlaylistStore.shared
-
+    /// 所选显示器
+    let screen: NSScreen
+    /// 每屏设置（revision 变化时重新读取）
+    @ObservedObject private var screenSettings = ScreenSettingsStore.shared
+    /// 队列项数（与墙纸页控件、迷你浮窗共用）
+    @ObservedObject private var status = SlideshowStatus.shared
     @Environment(\.theme) private var theme
+
+    @State private var isExpanded = false
+    /// 有拖动中的壁纸悬停在卡片上（高亮描边）
+    @State private var isDropTargeted = false
 
     private let intervalFormatter: NumberFormatter = {
         let f = NumberFormatter()
@@ -19,156 +28,133 @@ struct SlideshowSettingsView: View {
     }()
 
     var body: some View {
-        GlassEffectContainer {
-            Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 0) {
-                GridRow(alignment: .top) {
-                    autoAdvanceCard
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    playlistCard
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: - 自动连播
-
-    private var autoAdvanceCard: some View {
-        CardSection(
-            title: LocalizedStringKey(L("Slideshow")),
+        CollapsibleCard(
+            title: L("Slideshow"),
             systemImage: "play.rectangle.on.rectangle",
+            summary: summary,
+            help: L("SlideshowHelp"),
+            expansion: $isExpanded,
             trailing: {
-                Toggle("", isOn: $appState.slideshowEnabled)
+                Toggle(L("Slideshow"), isOn: enabledBinding)
                     .labelsHidden()
                     .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .accessibilityLabel(L("Slideshow"))
             }
         ) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(L("Auto-advance through a playlist of files or folders."))
-                    .font(.system(size: 13))
-                    .foregroundStyle(theme.secondaryText)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L("Order")).font(.system(size: 13, weight: .medium))
-                    Picker("", selection: $appState.slideshowRandom) {
-                        Text(LocalizedStringKey(L("Sequential"))).tag(false)
-                        Text(LocalizedStringKey(L("Random"))).tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
+                // 顺序、循环与图片间隔只在连播打开时出现，不出现一排半亮半灰的禁用控件
+                if settings.slideshowEnabled {
+                    settingsRow
+                    Divider()
                 }
-
-                Toggle(LocalizedStringKey(L("Loop playlist")), isOn: $appState.slideshowLoop)
-                    .toggleStyle(.checkbox)
-
-                HStack(spacing: 6) {
-                    Text(L("Image interval")).font(.system(size: 13, weight: .medium))
-                    TextField("", value: $appState.slideshowImageInterval, formatter: intervalFormatter)
-                        .frame(width: 56)
-                        .textFieldStyle(.roundedBorder)
-                    Text(L("Seconds")).font(.system(size: 13)).foregroundStyle(theme.secondaryText)
-                    Spacer(minLength: 0)
-                }
+                PlayQueueList(screen: screen)
             }
-            .disabled(!appState.slideshowEnabled)
         }
-    }
-
-    // MARK: - 播放列表
-
-    private var playlistCard: some View {
-        CardSection(
-            title: LocalizedStringKey(L("Playlist")),
-            systemImage: "list.bullet",
-            trailing: {
-                if !playlist.items.isEmpty {
-                    Button(role: .destructive) { playlist.clearAll() } label: {
-                        Text(LocalizedStringKey(L("Clear"))).font(.system(size: 12))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(theme.errorText)
-                }
-            }
-        ) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Button(action: addFiles) {
-                        Label(L("Add Files…"), systemImage: "doc.badge.plus")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    Button(action: addFolder) {
-                        Label(L("Add Folder…"), systemImage: "folder.badge.plus")
-                    }
-                    .buttonStyle(.bordered)
-                }
-
-                if playlist.items.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: "play.square.stack")
-                            .font(.system(size: 34))
-                            .foregroundStyle(theme.secondaryText)
-                        Text(LocalizedStringKey(L("Playlist empty hint")))
-                            .font(.system(size: 12))
-                            .foregroundStyle(theme.secondaryText)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 120)
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(playlist.items) { item in
-                            playlistRow(item)
-                            if item.id != playlist.items.last?.id { Divider() }
-                        }
-                    }
-                }
+        // 从画廊拖来的壁纸：加入队尾（已在队列中的移到队尾）
+        .dropDestination(for: String.self) { items, _ in
+            let queue = QueueStore.shared
+            return queue.place(items, at: queue.queue(forScreenID: screenID).count, inScreenID: screenID)
+        } isTargeted: { isDropTargeted = $0 }
+        .overlay {
+            if isDropTargeted {
+                RoundedRectangle(cornerRadius: theme.cardCornerRadius, style: .continuous)
+                    .strokeBorder(theme.accent, lineWidth: 2)
+                    .allowsHitTesting(false)
             }
         }
     }
 
-    private func playlistRow(_ item: PlaylistItem) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: item.isFolder ? "folder.fill" : (item.contentType == "video" ? "film" : "photo"))
-                .foregroundStyle(theme.secondaryText)
-                .frame(width: 18)
-            Text(item.displayName)
-                .font(.system(size: 13))
-                .lineLimit(1)
-                .truncationMode(.middle)
-            if item.isFolder {
-                Text("(\(playlist.mediaCount(of: item)))")
-                    .font(.system(size: 11))
-                    .foregroundStyle(theme.secondaryText)
+    private var screenID: String { screen.dv_displayUUID }
+
+    /// 该屏生效的设置
+    private var settings: EffectiveScreenSettings { screenSettings.effectiveSettings(forScreenID: screenID) }
+
+    private var queueCount: Int { status.queueCount(forScreenID: screenID) }
+
+    /// 开关：打开时展开卡片，让队列可见
+    private var enabledBinding: Binding<Bool> {
+        Binding(
+            get: { settings.slideshowEnabled },
+            set: { enabled in
+                screenSettings.setSlideshowEnabled(enabled, forScreenID: screenID)
+                if enabled && !isExpanded {
+                    withAnimation(.easeInOut(duration: 0.18)) { isExpanded = true }
+                }
+            })
+    }
+
+    /// 读生效值、写该屏自己的值
+    private func binding<Value>(
+        _ keyPath: KeyPath<EffectiveScreenSettings, Value>,
+        _ setter: @escaping (ScreenSettingsStore) -> (Value, String) -> Void
+    ) -> Binding<Value> {
+        Binding(
+            get: { settings[keyPath: keyPath] },
+            set: { setter(screenSettings)($0, screenID) })
+    }
+
+    /// 收起时的摘要：关闭 →「已关闭」；打开 → 队列项数（不足两项时提示），随机时再加「随机播放」。
+    private var summary: String {
+        guard settings.slideshowEnabled else { return "· " + L("SlideshowOffSummary") }
+        var parts = [queueCount >= 2 ? String(format: L("ItemCountShort"), queueCount) : L("SlideshowTooFewItems")]
+        if settings.slideshowRandom { parts.append(L("Random")) }
+        return "· " + parts.joined(separator: " · ")
+    }
+
+    /// 顺序 + 循环 + 图片间隔；窄窗口（或较长的本地化文字）时循环与间隔换到下一行
+    private var settingsRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                orderPicker
+                loopAndInterval
+                Spacer(minLength: 0)
             }
-            Spacer()
-            Button(role: .destructive) {
-                playlist.remove(item)
-            } label: {
-                Image(systemName: "minus.circle")
+            VStack(alignment: .leading, spacing: 10) {
+                orderPicker
+                loopAndInterval
             }
-            .buttonStyle(.borderless)
         }
-        .padding(.vertical, 6)
     }
 
-    // MARK: - 添加
+    /// 循环 + 图片切换间隔
+    private var loopAndInterval: some View {
+        HStack(spacing: 16) {
+            Toggle(isOn: binding(\.slideshowLoop, ScreenSettingsStore.setSlideshowLoop)) {
+                Text(verbatim: L("SlideshowLoop")).font(.system(size: 13))
+            }
+            .toggleStyle(.checkbox)
 
-    private func addFiles() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.movie, .video, .image]
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        guard panel.runModal() == .OK else { return }
-        playlist.addFiles(panel.urls)
+            intervalField
+        }
+        .fixedSize()
     }
 
-    private func addFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let folder = panel.url else { return }
-        playlist.addFolder(folder)
+    /// 顺序：顺序播放按队列顺序；随机每轮洗牌
+    private var orderPicker: some View {
+        HStack(spacing: 8) {
+            Text(verbatim: L("Order")).font(.system(size: 13, weight: .medium))
+            Picker(L("Order"), selection: binding(\.slideshowRandom, ScreenSettingsStore.setSlideshowRandom)) {
+                Text(verbatim: L("Sequential")).tag(false)
+                Text(verbatim: L("Random")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .accessibilityLabel(L("Order"))
+        }
+        .fixedSize()
+    }
+
+    private var intervalField: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: L("Image interval")).font(.system(size: 13))
+            TextField("", value: binding(\.slideshowImageInterval, ScreenSettingsStore.setSlideshowImageInterval), formatter: intervalFormatter)
+                .frame(width: 56)
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel(L("Image interval"))
+                .accessibilityValue("\(Int(settings.slideshowImageInterval)) \(L("Seconds"))")
+            Text(verbatim: L("Seconds")).font(.system(size: 13)).foregroundStyle(theme.secondaryText)
+        }
     }
 }

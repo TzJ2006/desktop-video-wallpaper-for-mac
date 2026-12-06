@@ -6,6 +6,9 @@
 //  Created by 汤子嘉 on 6/19/25.
 //
 
+// 已停用（parked）：整个文件不参与编译，避免把私有 CoreGraphics 符号 _CGSDefaultConnection
+// 链接进应用以及其中的强制解包。需要时去掉 #if false 并改用公开 API。
+#if false
 import Cocoa
 import AVFoundation
 import AVKit
@@ -126,5 +129,4 @@ final class SpaceWallpaperManager {
         return all.randomElement()!
     }
 }
-
-
+#endif

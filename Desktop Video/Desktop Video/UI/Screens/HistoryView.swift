@@ -1,25 +1,36 @@
 import SwiftUI
 
 struct HistoryView: View {
-    @StateObject private var screenObserver = ScreenObserver()
-    @ObservedObject private var store = WallpaperHistoryStore.shared
+    /// 全局共享的屏幕列表与选中显示器（与墙纸页、迷你浮窗同步）。
+    @ObservedObject private var screenObserver = ScreenObserver.shared
+    @ObservedObject private var store = HistoryStore.shared
 
-    @State private var isCooldown = false
+    @State private var lastApplied: (id: HistoryRecord.ID, at: Date)?
 
-    @State private var selectedScreenID: String = {
-        BookmarkStore.get(prefix: "lastScreen", id: 0) ?? (NSScreen.main?.dv_displayUUID ?? "")
-    }()
-
-    /// 当前所选屏幕的历史记录。切换屏幕选择器即切换列表。
-    private var screenHistory: [WallpaperHistoryEntry] {
-        store.playedEntries(for: selectedScreenID)
-    }
+    private var selectedScreenID: String { screenObserver.selectedScreen?.dv_displayUUID ?? "" }
 
     var body: some View {
-        CardSection(title: LocalizedStringKey(L("History")), systemImage: "clock.arrow.circlepath", help: LocalizedStringKey(L("Previously used wallpapers."))) {
+        // 每次 body 求值只过滤排序一次（原先每行分隔线判断都会重算整个列表，O(n²)）
+        let history = store.records(for: selectedScreenID)
+        let lastID = history.last?.id
+        let screenID = selectedScreenID
+        // 页面骨架与其他三页一致：PageHeader + 卡片
+        VStack(alignment: .leading, spacing: 16) {
+            PageHeader(L("History"), subtitle: L("Previously used wallpapers."))
+            historyCard(history: history, lastID: lastID, screenID: screenID)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func historyCard(history: [HistoryRecord], lastID: HistoryRecord.ID?, screenID: String) -> some View {
+        CardSection(title: L("History"), systemImage: "clock.arrow.circlepath") {
             // Screen picker for multi-display
             if screenObserver.screens.count > 1 {
-                Picker(LocalizedStringKey(L("Screen")), selection: $selectedScreenID) {
+                Picker(L("Screen"), selection: Binding(
+                    // 选中的显示器断开时显示回退的屏幕，但不改写持久化的选择
+                    get: { screenObserver.resolvedSelectedScreenID },
+                    set: { screenObserver.selectedScreenID = $0 }
+                )) {
                     ForEach(screenObserver.screens, id: \.dv_displayUUID) { screen in
                         Text(screen.dv_localizedName).tag(screen.dv_displayUUID).font(.system(size: 15))
                     }
@@ -30,76 +41,45 @@ struct HistoryView: View {
             }
 
             // Clear history button
-            if !screenHistory.isEmpty {
+            if !history.isEmpty {
                 HStack {
                     Spacer()
-                    Button(action: { store.clearHistory(for: selectedScreenID) }) {
-                        Text(LocalizedStringKey(L("Clear History")))
+                    Button(action: { store.clear(screenID: screenID) }) {
+                        Text(L("Clear History"))
                             .font(.system(size: 13))
                     }
                 }
             }
 
-            // History list（只显示真正设为过壁纸的条目；仅添加进库的不在此显示）
-            if screenHistory.isEmpty {
-                Text(LocalizedStringKey(L("No history yet")))
+            // History list（只显示该屏真正设为过壁纸的记录；仅添加进库的不在此显示）
+            if history.isEmpty {
+                Text(L("No history yet"))
                     .foregroundColor(.secondary)
                     .font(.system(size: 14))
                     .frame(maxWidth: .infinity, minHeight: 80)
             } else {
-                VStack(spacing: 0) {
-                    ForEach(screenHistory) { entry in
-                        HistoryItemRow(entry: entry) {
-                            guard !isCooldown else { return }
+                // 惰性栈：外层 AppMainWindow 已是 ScrollView，只为可见行创建视图、解析书签与解码缩略图
+                LazyVStack(spacing: 0) {
+                    ForEach(history) { entry in
+                        HistoryItemRow(entry: entry, date: entry.date) {
+                            // 冷却只忽略对同一条目的重复点击，不丢弃对其它条目的点击
+                            let now = Date()
+                            if let last = lastApplied, last.id == entry.id, now.timeIntervalSince(last.at) < 1.0 { return }
+                            lastApplied = (entry.id, now)
                             applyWallpaper(entry)
-                            isCooldown = true
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                                isCooldown = false
-                            }
                         }
-                        if entry.id != screenHistory.last?.id {
+                        if entry.id != lastID {
                             Divider()
                         }
                     }
                 }
             }
         }
-        .onAppear {
-            // 若保存的屏幕已不在当前活动屏幕中（单屏 / 屏幕变更），重选到有效屏幕，
-            // 否则按屏过滤会得到空列表，让本有历史的屏幕误显示「无历史」。
-            if !screenObserver.screens.contains(where: { $0.dv_displayUUID == selectedScreenID }) {
-                selectedScreenID = screenObserver.screens.first?.dv_displayUUID ?? selectedScreenID
-            }
-        }
-        .onChange(of: selectedScreenID) { newID in
-            // 与「墙纸」面板共用 lastScreen，使两处屏幕选择保持一致
-            BookmarkStore.set(newID, prefix: "lastScreen", id: 0)
-        }
-        .onChange(of: screenObserver.screens) { screens in
-            if !screens.contains(where: { $0.dv_displayUUID == selectedScreenID }) {
-                selectedScreenID = screens.first?.dv_displayUUID ?? ""
-            }
-        }
     }
 
-    private func applyWallpaper(_ entry: WallpaperHistoryEntry) {
-        guard let url = entry.url,
-              let screen = screenObserver.screens.first(where: { $0.dv_displayUUID == selectedScreenID })
-                ?? screenObserver.screens.first
-        else { return }
-
-        let manager = SharedWallpaperWindowManager.shared
-        if entry.isWeb {
-            manager.showWeb(for: screen, url: url)
-        } else {
-            // 文件不可访问时先弹窗请求重新授权，成功后再切换；用户取消则保留当前壁纸（功能7）
-            guard let authorized = manager.ensureAccessibleURL(url, isVideo: entry.isVideo) else { return }
-            if entry.isVideo {
-                manager.showVideo(
-                    for: screen, url: authorized, stretch: true, volume: AppState.shared.isGlobalMuted ? 0 : 1.0)
-            } else {
-                manager.showImage(for: screen, url: authorized, stretch: true)
-            }
-        }
+    private func applyWallpaper(_ entry: HistoryRecord) {
+        guard let screen = screenObserver.selectedScreen else { return }
+        // 与画廊共用应用逻辑：沿用该屏当前音量，文件不可访问时先请求重新授权
+        WallpaperApplier.apply(entry, to: screen)
     }
 }

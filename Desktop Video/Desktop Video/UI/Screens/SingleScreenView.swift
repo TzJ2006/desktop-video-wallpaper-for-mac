@@ -1,179 +1,409 @@
 import SwiftUI
 import AppKit
-import Combine
-import WebKit
 
 /// 单块屏幕的壁纸「预览 + 控件检查器」块（Apple「墙纸」面板风格）。
-/// 左侧为当前壁纸大预览，右侧为名称、填充模式、播放控制、音量与网页浏览开关。
-/// 添加壁纸的入口已移至下方的 WallpaperGallery。
+/// 左侧为当前壁纸大预览，右侧为名称、缩放模式、清除，以及该屏的播放控制（含「下一个」）、音量与网页浏览开关。
+/// 跟随另一块显示器时隐藏会被根显示器覆盖的控件（缩放、清除、「下一个」），只保留按屏独立的音量与播放 / 暂停。
+/// 添加壁纸的入口在下方的 WallpaperGallery。
+/// 所有显示状态直接观察该屏的 `ScreenWallpaperState`（管理器的单一数据源）；
+/// 切换屏幕时以 `.id(screenID)` 重建子视图，本地编辑状态随之清空。
 struct SingleScreenView: View {
     let screen: NSScreen
-    var isMultiScreen: Bool = false
-    @Binding var menuBarOnly: Bool
+    /// 正在跟随另一块接入的显示器
+    var isFollowing = false
+
+    var body: some View {
+        let sid = screen.dv_displayUUID
+        ScreenInspector(
+            screen: screen,
+            isFollowing: isFollowing,
+            state: SharedWallpaperWindowManager.shared.uiState(forScreenID: sid))
+            .id(sid)
+    }
+}
+
+/// 某块屏幕的预览与控件。只有拖动中的滑块值是本地状态。
+private struct ScreenInspector: View {
+    /// 缩放模式选择器的三个选项（顺序：填充 / 适应 / 自定义）。
+    private enum ScaleChoice: Hashable {
+        case fill, fit, custom
+    }
+
+    let screen: NSScreen
+    let isFollowing: Bool
+    @ObservedObject var state: ScreenWallpaperState
     @ObservedObject private var appState = AppState.shared
+    @ObservedObject private var slideshow = SlideshowStatus.shared
     @Environment(\.theme) private var theme
 
-    @State private var volume: Double = 100
-    @State private var stretchToFill: Bool = true
-    @State private var isLocallyMuted: Bool = false
-    @State private var lastVolumeBeforeMute: Double = 100
-    @State private var currentFileName: String = ""
-    /// 当前是否处于播放状态：驱动单一播放/暂停切换按钮的图标与行为。
-    @State private var isPlaying: Bool = true
-    /// 预览刷新令牌：壁纸内容变化时自增，驱动 WallpaperPreview 重载缩略图。
-    @State private var refreshToken: Int = 0
+    /// 音量滑块编辑中的值（拖动预览 / 松手提交 / 非拖动防抖提交）。
+    @StateObject private var volumeDraft = VolumeSliderDraft()
+    /// 缩放滑块拖动中的百分比：拖动时只实时预览，松手再持久化。nil 表示未在拖动。
+    @State private var zoomDraft: Double?
 
     var body: some View {
         HStack(alignment: .top, spacing: 20) {
-            WallpaperPreview(screen: screen, refreshToken: refreshToken)
+            WallpaperPreview(state: state)
 
-            VStack(alignment: .leading, spacing: 16) {
-                // Grouped Settings Box
-                VStack(spacing: 0) {
-                    // Row 1: Filename and Display Mode
-                    HStack {
-                        Text(currentFileName.isEmpty ? L("No wallpaper") : currentFileName)
-                            .font(.system(size: 13))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-
-                        Spacer()
-
-                        if hasContent && !isWebContent {
-                            Picker("", selection: Binding(
-                                get: { stretchToFill },
-                                set: { stretchToFill = $0; updateStretch($0) }
-                            )) {
-                                Text(LocalizedStringKey(L("Fill Screen"))).tag(true)
-                                Text(LocalizedStringKey(L("Fit to Screen"))).tag(false)
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .frame(width: 120)
-                        }
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-
-                    Divider().padding(.leading, 14)
-
-                    // Row 2: Show only in menu bar
-                    HStack {
-                        Text(LocalizedStringKey(L("Show only in menu bar")))
-                            .font(.system(size: 13))
-                        Spacer()
-                        Toggle("", isOn: Binding(
-                            get: { menuBarOnly },
-                            set: {
-                                menuBarOnly = $0
-                                AppDelegate.shared.setDockIconVisible(!$0)
-                            }
-                        ))
-                        .labelsHidden()
-                        .toggleStyle(.switch)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-
-                    // Playback & Volume
-                    if hasContent {
-                        Divider().padding(.leading, 14)
-                        
-                        HStack(spacing: 12) {
-                            // 单一播放/暂停切换：播放中显示「暂停」、暂停中显示「播放」
-                            Button(action: togglePlayPause) {
-                                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                            }
-                            .buttonStyle(.borderless)
-                            .help(isPlaying ? L("Pause") : L("Play"))
-                            Button(action: clear) { Image(systemName: "trash") }.buttonStyle(.borderless)
-                            if isMultiScreen {
-                                Button(action: syncAll) {
-                                    Image(systemName: "arrow.triangle.2.circlepath")
-                                }.buttonStyle(.borderless)
-                                .help(L("Sync same videos"))
-                            }
-                            
-                            Spacer()
-                            
-                            Image(systemName: isMuteEffective ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                                .foregroundStyle(.secondary)
-                                .frame(width: 16)
-                            Slider(value: $volume, in: 0...100)
-                                .frame(width: 80)
-                                .disabled(isMuteEffective)
-                                .onChange(of: volume) { newValue in
-                                    let clamped = min(max(newValue, 0), 100)
-                                    if clamped != newValue { volume = clamped }
-                                    guard !isMuteEffective else { return }
-                                    let target = Float(clamped / 100.0)
-                                    let sid = screen.dv_displayUUID
-                                    let current = SharedWallpaperWindowManager.shared.players[sid]?.volume
-                                        ?? SharedWallpaperWindowManager.shared.screenContent[sid]?.volume
-                                    if let current, abs(current - target) < 0.001 { return }
-                                    SharedWallpaperWindowManager.shared.setVolume(target, for: screen)
-                                }
-                            Toggle("", isOn: Binding(
-                                get: { isMuteEffective },
-                                set: { handleMuteToggle($0) }
-                            ))
-                            .labelsHidden()
-                            .toggleStyle(.checkbox)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                    }
-
-                    // Web Mode
-                    if isWebContent {
-                        Divider().padding(.leading, 14)
-                        HStack {
-                            Text(LocalizedStringKey(L("Web Mode")))
-                                .font(.system(size: 13))
-                            Spacer()
-                            Button(action: toggleBrowseMode) {
-                                Label(isBrowseMode ? L("ExitBrowse") : L("Browse"),
-                                      systemImage: isBrowseMode ? "xmark.circle" : "hand.point.up.left")
-                            }
-                            .controlSize(.small)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                    }
+            // 检查器：与左侧预览等高、右边缘与下方卡片对齐，材质与其它卡片一致。
+            // 上：内容管理（名称 / 缩放 / 清除）；中：按需出现的行；下：该屏的播放与音量。
+            // 标题行与播放行平分多出来的高度并各自垂直居中，中间不留空洞。
+            VStack(spacing: 0) {
+                titleRow
+                    .frame(maxHeight: state.hasContent ? .infinity : nil)
+                if state.needsReauthorization {
+                    Divider()
+                    reauthorizationRow
                 }
-                .background(theme.controlBackground)
-                .cornerRadius(theme.cardCornerRadius)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                        .stroke(theme.cardBorder, lineWidth: 1)
-                )
-
-                if !hasContent {
-                    Text(LocalizedStringKey(L("Pick a wallpaper below")))
+                if state.hasContent && scaleChoice == .custom && !isFollowing {
+                    Divider()
+                    zoomRow
+                }
+                if state.contentType == .web {
+                    Divider()
+                    webModeRow
+                }
+                if state.hasContent {
+                    Divider()
+                    playbackRow
+                        .frame(maxHeight: .infinity)
+                } else {
+                    Spacer(minLength: 0)
+                    Text(L("Pick a wallpaper below"))
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.secondaryText)
+                    Spacer(minLength: 0)
                 }
             }
-
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, minHeight: WallpaperPreview.previewSize.height, alignment: .top)
+            .dvGlass(in: RoundedRectangle(cornerRadius: theme.cardCornerRadius, style: .continuous))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear(perform: syncInitialState)
-        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("WallpaperContentDidChange"))) { _ in
-            refreshStateFromManager()
-        }
-        .onChange(of: screen.dv_displayUUID) { _ in
-            dlog("screen changed; sync controls for \(screen.dv_localizedName)")
-            syncInitialState()
-        }
-        .onChange(of: appState.isGlobalMuted) { enabled in
-            dlog("observed global mute change = \(enabled) for \(screen.dv_localizedName)")
-            if enabled {
-                lastVolumeBeforeMute = max(volume, 0)
-            } else {
-                refreshStateFromManager()
+    }
+
+    // MARK: - 行
+
+    /// 内容管理行：文件名 + 连播徽标 + 缩放模式 + 清除（与播放键分开放，避免误点）。
+    private var titleRow: some View {
+        HStack(spacing: 8) {
+            Text(state.hasContent ? state.displayTitle : L("No wallpaper"))
+                .font(.system(size: 13, weight: .medium))
+                .lineLimit(1)
+                .truncationMode(.middle)
+
+            // 该屏正由自动连播驱动
+            if isSlideshowRunning {
+                Label(L("SlideshowActiveBadge"), systemImage: "play.rectangle.on.rectangle")
+                    .labelStyle(.titleAndIcon)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(theme.accent.opacity(0.15)))
+                    .fixedSize()
+                    .help(L("SlideshowActiveHelp"))
+            }
+
+            Spacer(minLength: 8)
+
+            // 跟随时缩放与内容都来自根显示器，不提供会被覆盖的编辑
+            if state.hasContent && !isFollowing {
+                Picker(L("Display Mode"), selection: Binding(
+                    get: { scaleChoice },
+                    set: { selectScaleChoice($0) }
+                )) {
+                    Text(verbatim: L("ScaleFill")).tag(ScaleChoice.fill)
+                    Text(verbatim: L("Fit to Screen")).tag(ScaleChoice.fit)
+                    Text(verbatim: L("Custom")).tag(ScaleChoice.custom)
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .fixedSize()
+
+                Divider().frame(height: 16)
+
+                ClearWallpaperButton(action: clear)
             }
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    /// 需要重新授权：提示并提供按钮（只在用户点击时弹出文件选择面板）。窄时按钮换到提示下方。
+    private var reauthorizationRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                reauthorizationMessage
+                Spacer(minLength: 8)
+                reauthorizeButton
+            }
+            VStack(alignment: .trailing, spacing: 8) {
+                reauthorizationMessage
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                reauthorizeButton
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    private var reauthorizationMessage: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            Text(L("NeedsReauthorization"))
+                .font(.system(size: 12))
+                .foregroundStyle(theme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var reauthorizeButton: some View {
+        Button(L("Reauthorize")) {
+            dlog("user requested re-authorization for \(screen.dv_localizedName)")
+            SharedWallpaperWindowManager.shared.reauthorizeContent(for: screen)
+        }
+        .controlSize(.small)
+    }
+
+    /// 自定义缩放百分比。
+    private var zoomRow: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text(L("Zoom"))
+                    .font(.system(size: 13))
+                Spacer()
+                Text("\(Int(zoomValue))%")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .frame(width: 48, alignment: .trailing)
+            }
+            SnappingSlider(
+                value: Binding(
+                    get: { zoomValue },
+                    set: { newValue in
+                        let rounded = newValue.rounded()
+                        guard rounded != zoomValue else { return }
+                        if zoomDraft != nil {
+                            // 拖动中只实时预览
+                            zoomDraft = rounded
+                            SharedWallpaperWindowManager.shared.previewScaleMode(customMode(rounded), for: screen)
+                        } else {
+                            // 非拖动（如辅助功能调节）直接提交
+                            applyScaleMode(customMode(rounded))
+                        }
+                    }
+                ),
+                range: WallpaperScaleMode.minPercent...WallpaperScaleMode.maxPercent,
+                traps: [10, 100, 200, 300, 400],
+                // 半径过大会让 92–108% 等档位附近的值无法选中
+                snapRadius: 2,
+                showsLabels: false,
+                onEditingChanged: { editing in
+                    if editing {
+                        zoomDraft = zoomValue
+                    } else if let draft = zoomDraft {
+                        // 松手：一次性持久化（管理器同步更新界面状态后再清除草稿，滑块不回跳）
+                        applyScaleMode(customMode(draft))
+                        zoomDraft = nil
+                    }
+                }
+            )
+            .accessibilityLabel(L("Zoom"))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    /// 该屏的播放与音量，始终排成一行：播放/暂停 + 下一个 + 状态胶囊在左，音量在右。
+    /// 宽度不够时先把音量区域换成更紧凑的样式（短文字 → 只剩图标），最后才省略状态胶囊。
+    private var playbackRow: some View {
+        ViewThatFits(in: .horizontal) {
+            playbackLine(volume: .full, showsStatus: true)
+            playbackLine(volume: .compact, showsStatus: true)
+            playbackLine(volume: .minimal, showsStatus: true)
+            playbackLine(volume: .minimal, showsStatus: false)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    /// 音量区域的三档宽度。
+    private enum VolumeStyle { case full, compact, minimal }
+
+    private func playbackLine(volume: VolumeStyle, showsStatus: Bool) -> some View {
+        HStack(spacing: 12) {
+            transportButtons
+            if showsStatus && canTogglePlayback { pauseStatusCapsule?.fixedSize() }
+            Spacer(minLength: 8)
+            if state.hasAudio { volumeControls(volume) }
+        }
+    }
+
+    @ViewBuilder private var transportButtons: some View {
+        // 视频 / 网页始终可暂停；图片仅在该屏连播运行时可暂停（暂停连播推进），与迷你控制器一致
+        if canTogglePlayback {
+            // 单一播放/暂停切换：播放中 ⏸；已自动暂停 ⏸（次要色，点按 = 保持暂停）；你已暂停 ▶（强调色）。
+            Button(action: togglePlayPause) {
+                Image(systemName: state.transportSymbolName)
+                    .foregroundStyle(state.isUserPaused ? AnyShapeStyle(theme.accent)
+                                     : state.isAutoPaused ? AnyShapeStyle(theme.secondaryText)
+                                     : AnyShapeStyle(theme.primaryText))
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(state.transportHelp)
+            .accessibilityLabel(state.showsPauseSymbol ? L("Pause") : L("Play"))
+            .accessibilityValue(state.pauseStatusText ?? "")
+        }
+        // 「下一个」只作用于这块屏幕，所以放在这里而不是全局的连播栏；连播关闭时为手动切换。
+        // 跟随时队列属于根显示器，不在这里提供
+        if !isFollowing && slideshow.canGoNext(onScreenID: state.screenID) {
+            Button(action: { slideshow.skipNext(on: screen) }) {
+                Image(systemName: "forward.end.fill")
+                    .foregroundStyle(theme.primaryText)
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(L("Next"))
+            .accessibilityLabel(L("Next"))
+        }
+    }
+
+    /// 暂停状态胶囊：「已手动暂停」/「已自动暂停」（后者悬停说明原因）。播放中为 nil。
+    private var pauseStatusCapsule: (some View)? {
+        state.pauseStatusText.map { text in
+            Text(verbatim: text)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(state.isUserPaused ? theme.accent : theme.secondaryText)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(theme.controlBackground))
+                .help(state.isAutoPaused ? L("AutoPausedReason") : L("PausedByUserHint"))
+        }
+    }
+
+    /// 音量：全局静音时整块换成一个可点的胶囊（就地关闭全局静音），不再显示一排禁用控件；
+    /// 否则是扬声器按钮（切换单屏静音，与迷你控制器同一实现）+ 滑块。
+    @ViewBuilder private func volumeControls(_ style: VolumeStyle) -> some View {
+        if appState.isGlobalMuted {
+            Button(action: {
+                dlog("turn off global mute from wallpaper inspector")
+                desktop_videoApp.applyGlobalMute(false)
+            }) {
+                HStack(spacing: 5) {
+                    Image(systemName: "speaker.slash.fill")
+                    if style != .minimal {
+                        Text(verbatim: style == .full
+                             ? "\(L("GloballyMutedHint")) · \(L("UnmuteGlobalAction"))"
+                             : L("GloballyMutedHint"))
+                            .lineLimit(1)
+                    }
+                }
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(theme.primaryText)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(theme.controlBackground))
+                .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
+            .help(L("UnmuteGlobalHelp"))
+            .accessibilityLabel(L("UnmuteGlobalHelp"))
+        } else {
+            Button(action: { volumeDraft.toggleMute(for: screen) }) {
+                Image(systemName: state.isLocallyMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    .foregroundStyle(theme.primaryText)
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(state.isLocallyMuted ? L("Unmute") : L("Mute"))
+            .accessibilityLabel(state.isLocallyMuted ? L("Unmute") : L("Mute"))
+            Slider(
+                value: Binding(
+                    get: { volumeDraft.value(stored: state.storedVolume) },
+                    set: { volumeDraft.setValue($0, for: screen) }
+                ),
+                in: 0...100,
+                onEditingChanged: { volumeDraft.editingChanged($0, stored: state.storedVolume, for: screen) }
+            )
+            .frame(width: style == .full ? 80 : 56)
+            .disabled(state.isLocallyMuted)
+            // 静音时弱化滑块，避免停在满格的亮圆点看起来像「音量最大」
+            .opacity(state.isLocallyMuted ? 0.45 : 1)
+            .accessibilityLabel(L("Volume"))
+        }
+    }
+
+    /// 网页浏览模式开关。
+    private var webModeRow: some View {
+        HStack {
+            Text(L("Web Mode"))
+                .font(.system(size: 13))
+            Spacer()
+            Button(action: toggleBrowseMode) {
+                Label(state.isBrowsing ? L("ExitBrowse") : L("Browse"),
+                      systemImage: state.isBrowsing ? "xmark.circle" : "hand.point.up.left")
+            }
+            .controlSize(.small)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    // MARK: - 派生状态
+
+    private var isSlideshowRunning: Bool { slideshow.isRunning(onScreenID: state.screenID) }
+
+    private var canTogglePlayback: Bool { state.canTogglePlayback(slideshowRunning: isSlideshowRunning) }
+
+    private var scaleChoice: ScaleChoice {
+        switch state.scaleMode {
+        case .fill: return .fill
+        case .fitToScreen: return .fit
+        case .custom: return .custom
+        }
+    }
+
+    /// 缩放滑块显示的百分比：拖动中为草稿，否则为当前自定义百分比。
+    private var zoomValue: Double {
+        if let zoomDraft { return zoomDraft }
+        if case .custom(let percent) = state.scaleMode { return WallpaperScaleMode.clamp(percent) }
+        return savedCustomPercent
+    }
+
+    /// 该屏上次使用的自定义百分比（切到自定义时恢复；从未使用过为 100%）。
+    private var savedCustomPercent: Double {
+        let saved = SharedWallpaperWindowManager.shared.savedConfig(forScreenID: state.screenID)?.lastCustomPercent
+        return WallpaperScaleMode.clamp(saved ?? WallpaperScaleMode.defaultPercent)
+    }
+
+    private func customMode(_ percent: Double) -> WallpaperScaleMode {
+        .custom(percent: WallpaperScaleMode.clamp(percent))
+    }
+
+    // MARK: - 动作
+
+    private func selectScaleChoice(_ choice: ScaleChoice) {
+        guard choice != scaleChoice else { return }
+        switch choice {
+        case .fill: applyScaleMode(.fill)
+        case .fit: applyScaleMode(.fitToScreen)
+        case .custom: applyScaleMode(customMode(savedCustomPercent))
+        }
+    }
+
+    /// 应用缩放模式到该屏壁纸（实时更新，无需重载媒体），并持久化、刷新界面状态。
+    private func applyScaleMode(_ mode: WallpaperScaleMode) {
+        SharedWallpaperWindowManager.shared.updateScaleMode(mode, for: screen)
+        dlog("apply scale mode \(mode) for \(screen.dv_localizedName)")
     }
 
     // 清除当前屏幕的壁纸
@@ -182,154 +412,40 @@ struct SingleScreenView: View {
         SharedWallpaperWindowManager.shared.clear(for: screen)
     }
 
-    // 切换当前屏幕壁纸的播放 / 暂停（单一按钮）
+    // 切换当前屏幕壁纸的用户暂停（单一按钮）：用户暂停中 → 恢复（交回自动策略），
+    // 否则（播放中 / 自动暂停）→ 用户暂停。决策全在管理器，界面随状态对象刷新。
     private func togglePlayPause() {
-        if isPlaying { pause() } else { play() }
-        isPlaying.toggle()
-    }
-
-    // 播放当前屏幕的壁纸
-    private func play() {
-        let sid = screen.dv_displayUUID
-        dlog("play wallpaper for \(screen.dv_localizedName)")
-        if let webView = SharedWallpaperWindowManager.shared.webViews[sid] {
-            webView.dv_evaluateJS(WKWebView.jsPlayAll)
-        } else {
-            SharedWallpaperWindowManager.shared.players[sid]?.play()
-        }
-    }
-
-    // 暂停当前屏幕的壁纸
-    private func pause() {
-        let sid = screen.dv_displayUUID
-        dlog("pause wallpaper for \(screen.dv_localizedName)")
-        if let webView = SharedWallpaperWindowManager.shared.webViews[sid] {
-            webView.dv_evaluateJS(WKWebView.jsPauseAll)
-        } else {
-            SharedWallpaperWindowManager.shared.players[sid]?.pause()
-        }
-    }
-
-    // 将当前屏幕的视频同步到所有屏幕
-    private func syncAll() {
-        dlog("sync same-name videos across screens")
-        SharedWallpaperWindowManager.shared.syncSameNamedVideos()
-    }
-
-    private func updateStretch(_ stretch: Bool) {
-        let sid = screen.dv_displayUUID
-        if let entry = SharedWallpaperWindowManager.shared.screenContent[sid] {
-            switch entry.type {
-            case .image:
-                SharedWallpaperWindowManager.shared.showImage(for: screen, url: entry.url, stretch: stretch)
-            case .video:
-                SharedWallpaperWindowManager.shared.showVideo(
-                    for: screen,
-                    url: entry.url,
-                    stretch: stretch,
-                    volume: isMuteEffective ? 0 : Float(volume / 100)
-                )
-            case .web:
-                break
-            }
-        }
-        dlog("update stretch \(stretch) for \(screen.dv_localizedName)")
-    }
-
-    private func syncInitialState() {
-        refreshStateFromManager()
-        dlog("sync controls for \(screen.dv_localizedName)")
-    }
-
-    private func refreshStateFromManager() {
-        let sid = screen.dv_displayUUID
-        if let player = SharedWallpaperWindowManager.shared.players[sid] {
-            let newVolume = Double(player.volume * 100)
-            volume = newVolume
-            if newVolume > 0 {
-                lastVolumeBeforeMute = newVolume
-            }
-            if !appState.isGlobalMuted {
-                isLocallyMuted = player.volume == 0
-            }
-        } else if let entry = SharedWallpaperWindowManager.shared.screenContent[sid], entry.type == .web {
-            let webVol = Double((entry.volume ?? 1.0) * 100)
-            volume = webVol
-            if webVol > 0 {
-                lastVolumeBeforeMute = webVol
-            }
-            if !appState.isGlobalMuted {
-                isLocallyMuted = (entry.volume ?? 1.0) == 0
-            }
-        }
-        if let entry = SharedWallpaperWindowManager.shared.screenContent[sid] {
-            stretchToFill = entry.stretch
-            if entry.type == .web {
-                currentFileName = entry.url.host ?? entry.url.absoluteString
-            } else {
-                currentFileName = entry.url.lastPathComponent
-            }
-        } else {
-            currentFileName = ""
-        }
-        // 同步播放/暂停按钮状态：视频按实际播放状态，网页/图片视为播放中
-        if let player = SharedWallpaperWindowManager.shared.players[sid] {
-            isPlaying = player.timeControlStatus != .paused
-        } else {
-            isPlaying = true
-        }
-        refreshToken &+= 1
-        dlog("refresh state for \(screen.dv_localizedName) file=\(currentFileName) volume=\(Int(volume)) mute=\(isMuteEffective)")
-    }
-
-    private func handleMuteToggle(_ newValue: Bool) {
-        if appState.isGlobalMuted {
-            if !newValue {
-                dlog("toggle off per-screen mute while global mute active on \(screen.dv_localizedName)")
-                desktop_videoApp.applyGlobalMute(false)
-                isLocallyMuted = false
-            }
-            return
-        }
-
-        if newValue {
-            lastVolumeBeforeMute = volume
-            isLocallyMuted = true
-            SharedWallpaperWindowManager.shared.setVolume(0, for: screen)
-            dlog("muted volume for \(screen.dv_localizedName)")
-        } else {
-            let clamped = min(max(lastVolumeBeforeMute, 0), 100)
-            volume = clamped
-            isLocallyMuted = false
-            SharedWallpaperWindowManager.shared.setVolume(Float(clamped / 100.0), for: screen)
-            dlog("unmuted; restore volume \(clamped) for \(screen.dv_localizedName)")
-        }
-    }
-
-    private var isMuteEffective: Bool {
-        appState.isGlobalMuted || isLocallyMuted
-    }
-
-    private var hasContent: Bool {
-        SharedWallpaperWindowManager.shared.screenContent[screen.dv_displayUUID] != nil
-    }
-
-    private var isWebContent: Bool {
-        let sid = screen.dv_displayUUID
-        return SharedWallpaperWindowManager.shared.screenContent[sid]?.type == .web
-    }
-
-    private var isBrowseMode: Bool {
-        let sid = screen.dv_displayUUID
-        return SharedWallpaperWindowManager.shared.browseMode[sid] == true
+        dlog("toggle play/pause (state=\(state.playState)) for \(screen.dv_localizedName)")
+        SharedWallpaperWindowManager.shared.toggleManualPlayPause(for: screen)
     }
 
     private func toggleBrowseMode() {
-        let mgr = SharedWallpaperWindowManager.shared
-        if isBrowseMode {
-            mgr.exitBrowseMode(for: screen)
+        let manager = SharedWallpaperWindowManager.shared
+        if state.isBrowsing {
+            manager.exitBrowseMode(for: screen)
         } else {
-            mgr.enterBrowseMode(for: screen)
+            manager.enterBrowseMode(for: screen)
         }
+    }
+}
+
+/// 清除壁纸按钮：平时是次要色，悬停时变红提示这是移除操作。
+private struct ClearWallpaperButton: View {
+    let action: () -> Void
+
+    @State private var isHovering = false
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "trash")
+                .foregroundStyle(isHovering ? AnyShapeStyle(Color.red) : AnyShapeStyle(theme.secondaryText))
+                .frame(width: 18, height: 18)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .help(L("Clear"))
+        .accessibilityLabel(L("Clear"))
     }
 }

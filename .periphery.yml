@@ -1,4 +1,9 @@
+# 唯一的 Periphery 配置：请在仓库根目录运行 `periphery scan`
 project: Desktop Video/Desktop Video.xcodeproj
-retain_public: true
 schemes:
-- Desktop Video
+  - Desktop Video
+targets:
+  - Desktop Video
+retain_public: true
+retain_assign_only_properties: true
+strict: true

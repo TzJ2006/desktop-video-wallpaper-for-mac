@@ -21,6 +21,12 @@ struct SnappingSlider: View {
     var showsLabels: Bool = true
     /// 档位标签文案。
     var labelText: (Double) -> String = { "\(Int($0))%" }
+    /// 拖动开始（true）/ 结束（false）回调，语义同 `Slider(onEditingChanged:)`。
+    /// 调用方可在拖动中只做实时预览，结束时再持久化，避免每个拖动采样都触发完整保存管线。
+    var onEditingChanged: (Bool) -> Void = { _ in }
+
+    /// 当前是否处于拖动中（用于只在开始时回调一次 onEditingChanged(true)）。
+    @State private var isDragging = false
 
     @Environment(\.theme) private var theme
 
@@ -92,15 +98,25 @@ struct SnappingSlider: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { g in
+                        if !isDragging {
+                            isDragging = true
+                            onEditingChanged(true)
+                        }
                         let f = Double((g.location.x - thumbSize / 2) / usable)
                         let raw = range.lowerBound + f * span
-                        value = snapped(clampToRange(raw))
+                        let newValue = snapped(clampToRange(raw))
+                        // 值未变（如吸附在档位上）不写回，避免无谓的绑定更新
+                        if newValue != value { value = newValue }
+                    }
+                    .onEnded { _ in
+                        isDragging = false
+                        onEditingChanged(false)
                     }
             )
         }
         .frame(height: totalHeight)
         .accessibilityRepresentation {
-            Slider(value: $value, in: range)
+            Slider(value: $value, in: range, onEditingChanged: onEditingChanged)
         }
     }
 

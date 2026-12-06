@@ -2,7 +2,7 @@
 //  PageHeader.swift
 //  Desktop Video
 //
-//  页面级标题区（Image #3 风格）：左对齐大标题 + 副标题，
+//  页面级标题区：左对齐大标题 + 副标题，
 //  右上角放「恢复默认设置 / 帮助」等动作按钮。
 //
 
@@ -41,51 +41,41 @@ struct PageHeader<Trailing: View>: View {
     }
 }
 
-/// 标题区动作按钮（玻璃胶囊）：图标 + 文案，如「恢复默认设置」。
-struct HeaderActionButton: View {
-    let title: String
-    let systemImage: String
-    let action: () -> Void
-
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 13, weight: .medium))
-            }
-            .foregroundStyle(theme.primaryText)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(Capsule().fill(theme.controlBackground))
-            .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
+extension PageHeader where Trailing == EmptyView {
+    /// 无右侧动作按钮的标题区（墙纸 / 历史记录页）。
+    init(_ title: String, subtitle: String? = nil) {
+        self.init(title, subtitle: subtitle) { EmptyView() }
     }
 }
 
-/// 标题区帮助按钮（圆形「?」），点按弹出说明。
-struct HeaderHelpButton: View {
-    let help: LocalizedStringKey
+
+/// 圆形「?」帮助按钮，点按弹出说明。页面标题区用常规尺寸，卡片头部用紧凑尺寸（`compact: true`）。
+struct HelpButton: View {
+    /// 已本地化的说明文字（调用方传 `L(key)`；按原样显示，不再二次本地化）。
+    let help: String
+    /// 紧凑尺寸（卡片头部）：更小的圆与次要文字色。
+    var compact: Bool = false
     @State private var show = false
     @Environment(\.theme) private var theme
 
-    init(_ help: LocalizedStringKey) { self.help = help }
+    init(_ help: String, compact: Bool = false) {
+        self.help = help
+        self.compact = compact
+    }
 
     var body: some View {
         Button { show.toggle() } label: {
             Image(systemName: "questionmark")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(theme.primaryText)
-                .frame(width: 32, height: 32)
+                .font(.system(size: compact ? 11 : 13, weight: .semibold))
+                .foregroundStyle(compact ? theme.secondaryText : theme.primaryText)
+                .frame(width: compact ? 22 : 32, height: compact ? 22 : 32)
                 .background(Circle().fill(theme.controlBackground))
                 .overlay(Circle().strokeBorder(theme.cardBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(L("help")))
-        .popover(isPresented: $show) { Text(help).padding().frame(width: 240) }
+        .accessibilityLabel(Text(verbatim: L("help")))
+        .popover(isPresented: $show) {
+            Text(verbatim: help).padding().frame(width: compact ? 220 : 240)
+        }
     }
 }
