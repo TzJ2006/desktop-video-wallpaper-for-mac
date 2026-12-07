@@ -17,7 +17,9 @@ struct DisplayTabBar: View {
     @ObservedObject private var screenSettings = ScreenSettingsStore.shared
     @Environment(\.theme) private var theme
 
+    /// 标签最小宽度与高度；名称较长时标签加宽到 `maxTabWidth`，再长才从中间截断
     private static let tabSize = CGSize(width: 92, height: 52)
+    private static let maxTabWidth: CGFloat = 190
 
     var body: some View {
         // 显示器很多时横向滚动，而不是把标签挤到看不清
@@ -64,6 +66,7 @@ struct DisplayTabBar: View {
                 ZStack(alignment: .bottomTrailing) {
                     Image(systemName: systemImage)
                         .font(.system(size: 21, weight: isSelected ? .semibold : .regular))
+                        .foregroundStyle(isSelected ? theme.accent : theme.primaryText)
                         .frame(width: 34, height: 26)
                     if leaderName != nil {
                         Image(systemName: "link")
@@ -79,9 +82,12 @@ struct DisplayTabBar: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            .foregroundStyle(isSelected ? theme.accent : theme.primaryText)
-            .padding(.horizontal, 6)
-            .frame(width: Self.tabSize.width, height: Self.tabSize.height)
+            // 名称始终用正文色：强调色文字叠在强调色选中底上（透出亮色壁纸时）几乎看不清
+            .foregroundStyle(theme.primaryText)
+            .padding(.horizontal, 10)
+            .frame(minWidth: Self.tabSize.width, maxWidth: Self.maxTabWidth)
+            .frame(height: Self.tabSize.height)
+            .fixedSize(horizontal: true, vertical: false)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(isSelected ? theme.selectionFill : Color.clear)
