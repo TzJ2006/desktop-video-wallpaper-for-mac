@@ -10,6 +10,14 @@ Jump to · 跳转： [5.0 Preview](#version-50-preview-1206-2026-12-06) · [4.1]
 
 ### Version 5.0 Preview 1206 (2026-12-06)
 
+- 「跟随」下拉框在各显示器页面上宽度一致：按所有接入显示器中最长的名称定宽（原先随各页候选名称定宽，切换标签时长短不一）
+- The Follow pop-up is now the same width on every display page: it is sized to the longest name among all connected displays (it used to size to each page's candidates, so its length changed between tabs)
+- 修复播放队列里每行右侧的「×」点击无效：按钮位于可拖动的行内部，按下鼠标被拖动手势吃掉；现在按钮叠在拖动区域之上
+- Fix the "×" on a play-queue row doing nothing: the button sat inside the draggable row, so the drag gesture swallowed the click; it is now layered above the draggable area
+- 显示器标签栏：标签宽度随名称加宽（不再把「Built-in Retina Display」截成「Built-i…isplay」）；选中标签与队列当前项的名称改用正文色，强调色文字叠在强调色底上、背后是亮色壁纸时几乎看不清
+- Display tab bar: tabs grow to fit the display name (no more "Built-i…isplay"); the selected tab's label and the current queue item's name use the primary text color, since accent text on the accent selection fill was nearly unreadable over a bright wallpaper
+- 自动连播栏收起且连播关闭时，摘要也显示队列项数（「已关闭 · N 项」），把壁纸拖到收起的卡片上能看到已加入
+- The collapsed slideshow bar now shows the queue size even while the slideshow is off ("Off · N items"), so dropping wallpapers onto the collapsed card gives visible feedback
 - 修复壁纸库缩略图右下角的类型标签（视频 / 图片 / 网页）被裁掉一截：缩略图按填充放大后比磁贴大，标签跟着对齐到了磁贴之外；队列徽标与多选勾选圈同样受影响，一并修复
 - Fix the type badge (Video / Image / Web) in the corner of library thumbnails being cut off: the thumbnail is larger than the tile after aspect-fill, and the badge was aligned to the image edge outside the tile; the queue badge and the multi-select check mark were affected the same way and are fixed too
 - 自动连播改为「播放队列」模式并与壁纸库分开：每块屏幕有自己的队列，连播只播放队列里的内容；可从壁纸库拖入、右键「加入队列 / 下一个播放」、用「选择」多选后一次加入，也可「加入整个壁纸库」；队列内可拖动排序、点按立即播放、移除、清空；支持顺序 / 随机，连播运行中编辑队列不打断当前项。升级前连播已开启的用户，原连播内容会自动放入队列

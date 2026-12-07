@@ -94,9 +94,13 @@ struct SlideshowSettingsView: View {
             set: { setter(screenSettings)($0, screenID) })
     }
 
-    /// 收起时的摘要：关闭 →「已关闭」；打开 → 队列项数（不足两项时提示），随机时再加「随机播放」。
+    /// 收起时的摘要：关闭 →「已关闭」（队列非空时加项数，拖入收起的卡片也能看到变化）；
+    /// 打开 → 队列项数（不足两项时提示），随机时再加「随机播放」。
     private var summary: String {
-        guard settings.slideshowEnabled else { return "· " + L("SlideshowOffSummary") }
+        guard settings.slideshowEnabled else {
+            let off = "· " + L("SlideshowOffSummary")
+            return queueCount > 0 ? off + " · " + String(format: L("ItemCountShort"), queueCount) : off
+        }
         var parts = [queueCount >= 2 ? String(format: L("ItemCountShort"), queueCount) : L("SlideshowTooFewItems")]
         if settings.slideshowRandom { parts.append(L("Random")) }
         return "· " + parts.joined(separator: " · ")

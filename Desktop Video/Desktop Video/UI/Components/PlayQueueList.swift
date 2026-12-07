@@ -184,7 +184,7 @@ private struct QueueRow: View {
 
             Text(verbatim: name)
                 .font(.system(size: 13, weight: isCurrent ? .semibold : .regular))
-                .foregroundStyle(isCurrent ? theme.accent : theme.primaryText)
+                .foregroundStyle(theme.primaryText)
                 .lineLimit(1)
                 .truncationMode(.middle)
 
@@ -201,19 +201,8 @@ private struct QueueRow: View {
 
             Spacer(minLength: 4)
 
-            // 悬停时出现；不悬停时保留位置，避免文件名宽度跳动
-            Button(action: onRemove) {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 13))
-                    .foregroundStyle(theme.secondaryText)
-                    .frame(width: 20, height: 20)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .opacity(isHovering ? 1 : 0)
-            .disabled(!isHovering)
-            .help(L("RemoveFromQueue"))
-            .accessibilityHidden(true)
+            // 移除按钮的占位（按钮本身叠在行的拖动区域之上，见下方 overlay），避免文件名宽度跳动
+            Color.clear.frame(width: 20, height: 20)
         }
         .padding(.horizontal, 8)
         .frame(height: PlayQueueList.rowHeight)
@@ -238,6 +227,22 @@ private struct QueueRow: View {
             Label(name, systemImage: isVideo ? "film" : "photo")
                 .font(.system(size: 12))
                 .padding(6)
+        }
+        // 移除按钮必须放在 `.draggable` 之外：放在可拖动的行内部时，按下鼠标会被拖动手势吃掉，点击无效
+        .overlay(alignment: .trailing) {
+            Button(action: onRemove) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(theme.secondaryText)
+                    .frame(width: 20, height: 20)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .opacity(isHovering ? 1 : 0)
+            .disabled(!isHovering)
+            .help(L("RemoveFromQueue"))
+            .accessibilityHidden(true)
+            .padding(.trailing, 8)
         }
         .contextMenu {
             Button(L("PlayNow"), action: onPlay)
