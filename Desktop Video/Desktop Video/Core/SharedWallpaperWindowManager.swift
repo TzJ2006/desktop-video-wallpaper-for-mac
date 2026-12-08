@@ -75,6 +75,9 @@ final class SharedWallpaperWindowManager {
   /// 遮挡变为被遮挡时的尾随防抖
   private var occlusionDebounceWork: DispatchWorkItem?
   private static let occlusionCoveredDebounce: TimeInterval = 0.5
+  /// 几何遮挡判断的轮询计时器（其它 App 的窗口移动没有通知，只能定期查看）
+  private var windowCoverageTimer: Timer?
+  private static let windowCoverageInterval: TimeInterval = 1
 
   /// 浏览模式的 ESC 本地事件监听（任一屏处于浏览模式时存在）
   var browseEventMonitor: Any?
@@ -114,6 +117,22 @@ final class SharedWallpaperWindowManager {
     ) { [weak self] _ in
       MainActor.assumeIsolated { self?.retryUnavailableContent(reason: "volume mounted") }
     })
+    // 切换 App / 空间、隐藏 / 退出 App 后马上做一次几何遮挡判断，不等下一次轮询
+    for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification,
+                 NSWorkspace.didHideApplicationNotification, NSWorkspace.didUnhideApplicationNotification,
+                 NSWorkspace.didTerminateApplicationNotification] {
+      observerTokens.append(NSWorkspace.shared.notificationCenter.addObserver(
+        forName: name, object: nil, queue: .main
+      ) { [weak self] _ in
+        MainActor.assumeIsolated { self?.pollWindowCoverage() }
+      })
+    }
+    let timer = Timer(timeInterval: Self.windowCoverageInterval, repeats: true) { [weak self] _ in
+      MainActor.assumeIsolated { self?.pollWindowCoverage() }
+    }
+    timer.tolerance = 0.3
+    RunLoop.main.add(timer, forMode: .common)
+    windowCoverageTimer = timer
     // 旧版本以临时文件副本播放视频，崩溃 / 强退后会遗留在 tmp；启动时在后台清理一次。
     AVDataAsset.sweepStaleTempFiles()
     // 旧版每屏扁平键一次性迁移为 ScreenConfig（含已断开的屏幕）
@@ -384,6 +403,8 @@ final class SharedWallpaperWindowManager {
     occlusionDebounceWork = nil
     if visible {
       dlog("occlusion change: overlay visible, re-evaluating immediately")
+      // 先刷新几何遮挡：从不透明窗口切到毛玻璃窗口时不会先恢复播放再暂停
+      refreshWindowCoverage()
       reevaluateAfterOcclusionChange()
       return
     }
@@ -401,6 +422,35 @@ final class SharedWallpaperWindowManager {
   /// 重新评估由 `applyPlaybackPolicyToAllScreens()` 统一发出 `playbackPolicyDidReevaluateNotification`。
   private func reevaluateAfterOcclusionChange() {
     applyPlaybackPolicyToAllScreens()
+  }
+
+  /// 是否需要几何遮挡判断：未挂起、不在屏保中，且有屏幕的内容会按遮挡暂停
+  /// （「自动」模式；图片也算，连播推进同样受遮挡搁置）。
+  private var needsWindowCoverage: Bool {
+    guard !isSystemSuspended, !isScreensaverActive else { return false }
+    return sessions.contains { sid, session in
+      session.content != nil && session.occlusionOverlay != nil && playbackMode(forScreenID: sid) == .automatic
+    }
+  }
+
+  /// 刷新每屏的几何遮挡结果（见 `WindowCoverage`）；返回是否有屏幕的结果变化。不需要判断时不查询窗口列表。
+  @discardableResult
+  private func refreshWindowCoverage() -> Bool {
+    let bounds = needsWindowCoverage ? WindowCoverage.onScreenNormalWindowBounds() : []
+    // CoreGraphics 全局坐标以主屏（原点所在屏幕）左上角为原点
+    let primaryHeight = NSScreen.screens.first?.frame.maxY ?? 0
+    var changed = false
+    for (sid, session) in sessions
+    where session.updateWindowCoverage(windowBounds: bounds, primaryScreenHeight: primaryHeight) {
+      dlog("window coverage for screen \(sid): \(session.coveredByWindows ? "covered" : "clear")")
+      changed = true
+    }
+    return changed
+  }
+
+  /// 轮询 / 工作区事件：几何遮挡结果变化时重新评估播放策略。
+  private func pollWindowCoverage() {
+    if refreshWindowCoverage() { applyPlaybackPolicyToAllScreens() }
   }
 
   /// 某屏是否被完全遮挡（仅看该屏自己的遮挡检测 overlay）。
