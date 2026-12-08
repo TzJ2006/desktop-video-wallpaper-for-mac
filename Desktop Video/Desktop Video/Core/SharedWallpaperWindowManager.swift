@@ -449,8 +449,30 @@ final class SharedWallpaperWindowManager {
   }
 
   /// 轮询 / 工作区事件：几何遮挡结果变化时重新评估播放策略。
+  /// 与 overlay 的遮挡变化一致：有屏幕新变为被遮挡时走 0.5 秒防抖（切换窗口、拖动窗口经过时不立刻暂停），
+  /// 只有解除遮挡时立即评估。
   private func pollWindowCoverage() {
-    if refreshWindowCoverage() { applyPlaybackPolicyToAllScreens() }
+    let before = coveredByWindowsScreenIDs
+    guard refreshWindowCoverage() else { return }
+    if coveredByWindowsScreenIDs.isSubset(of: before) {
+      occlusionDebounceWork?.cancel()
+      occlusionDebounceWork = nil
+      reevaluateAfterOcclusionChange()
+      return
+    }
+    guard occlusionDebounceWork == nil else { return }
+    let work = DispatchWorkItem { [weak self] in
+      MainActor.assumeIsolated {
+        self?.occlusionDebounceWork = nil
+        self?.reevaluateAfterOcclusionChange()
+      }
+    }
+    occlusionDebounceWork = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.occlusionCoveredDebounce, execute: work)
+  }
+
+  private var coveredByWindowsScreenIDs: Set<String> {
+    Set(sessions.filter { $0.value.coveredByWindows }.keys)
   }
 
   /// 某屏是否被完全遮挡（仅看该屏自己的遮挡检测 overlay）。
@@ -524,6 +546,8 @@ final class SharedWallpaperWindowManager {
   /// 最后总是发出 `playbackPolicyDidReevaluateNotification`：图片屏没有播放器，策略输入变化（热状态 / 低电量 /
   /// 屏保 / 模式 / 遮挡）时播放状态不变也要让图片连播重新判断搁置。
   func applyPlaybackPolicyToAllScreens() {
+    // 模式切换、解除挂起、屏保退出等路径没有遮挡通知：评估前先刷新几何遮挡，避免用过期结果短暂恢复播放
+    refreshWindowCoverage()
     var anyChanged = false
     for (sid, session) in sessions where session.renderer?.isPlayable == true {
       if applyPlaybackPolicyReportingChange(for: sid) { anyChanged = true }

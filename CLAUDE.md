@@ -37,7 +37,7 @@ lipo -archs ".../Desktop Video.app/Contents/MacOS/Desktop Video"   # must list x
 plutil -p ".../Desktop Video.app/Contents/Info.plist"              # LSMinimumSystemVersion 14.0, LSRequiresNativeExecution true
 ```
 
-**Compatibility rule**: the deployment target is macOS 14.0. Every API must exist on macOS 14 or be gated with `#available(macOS 26, *)` (or the relevant version) with an automatic fallback; there is no user-facing switch. `Desktop Video/Config/Info.plist` (outside the synchronized folder, merged with the generated plist) holds `LSRequiresNativeExecution`, `LSArchitecturePriority` and `DVPreviewTag`.
+**Compatibility rule**: the deployment target is macOS 14.0. Every API must exist on macOS 14 or be gated with `#available(macOS 26, *)` (or the relevant version) with an automatic fallback; there is no user-facing switch. `Desktop Video/Config/Info.plist` (outside the synchronized folder, merged with the generated plist) holds `LSRequiresNativeExecution`, `LSArchitecturePriority` and, for preview builds only, `DVPreviewTag` (stable releases omit the key).
 
 **Adding files**: the app target uses Xcode file-system-synchronized groups, so a new `.swift` file placed under `Desktop Video/Desktop Video/` is compiled automatically — do not edit `project.pbxproj` to register it. `archive/SoundControl/` is a separate, retired Xcode project and is not part of the build.
 

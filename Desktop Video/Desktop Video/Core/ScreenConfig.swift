@@ -324,6 +324,8 @@ enum LegacyScreenKeys {
     }
     defaults.set(data, forKey: "screenConfig-\(sid)")
     if LegacyDefaultsBackup.ensureBackup(defaults: defaults, directory: backupDirectory) {
+      // 上面复制的书签是防抖写入的：删旧键前先落盘，此刻崩溃也不会丢访问权限
+      bookmarks.flush()
       removeAll(screenID: sid, defaults: defaults)
       dlog("migrated legacy screen keys for \(sid): url=\(lastURL?.lastPathComponent ?? "nil") type=\(config.lastType?.rawValue ?? "nil") scale=\(String(describing: config.scale))")
     } else {

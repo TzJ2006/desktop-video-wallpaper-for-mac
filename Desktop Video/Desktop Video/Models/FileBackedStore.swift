@@ -60,7 +60,15 @@ final class FileBackedStore<T: Codable & Sendable> {
 
     /// 读取并解码文件。损坏时把原文件移到「<name>.corrupt」（已有同名备份则替换为最新的一份）。
     func load() -> LoadResult {
-        guard let fileURL, FileManager.default.fileExists(atPath: fileURL.path) else { return .missing }
+        guard let fileURL else { return .missing }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            // 上次运行把损坏文件移到了「.corrupt」：数据可能还能手动恢复，继续视为未安全加载，
+            // 不让书签清理删掉其中条目的访问权限
+            if FileManager.default.fileExists(atPath: fileURL.appendingPathExtension("corrupt").path) {
+                isLoadedSafely = false
+            }
+            return .missing
+        }
         do {
             let data = try Data(contentsOf: fileURL)
             return .loaded(try JSONDecoder().decode(T.self, from: data))
