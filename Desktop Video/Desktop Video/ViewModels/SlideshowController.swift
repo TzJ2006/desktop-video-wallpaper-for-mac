@@ -58,6 +58,8 @@ final class SlideshowController: ObservableObject {
         var frozenImageElapsed: TimeInterval?
         /// 当前显示的内容不是 order[position]（重建时保留了不在队列中的内容）：下一次推进显示 order[position] 本身
         var startPending = false
+        /// 当前显示的是用户手动设置的队列外内容（position 仍指向之前的队列项）：编辑队列时不把 position 所指的项当作「正在显示」
+        var currentOffQueue = false
         /// 当前为网页壁纸：不安装任何触发器（只有手动「下一个」会替换）
         var currentIsWeb = false
 
@@ -566,6 +568,8 @@ final class SlideshowController: ObservableObject {
                 dlog("slideshow: \(screen.dv_localizedName) follows another screen; its own slideshow stops")
                 dropState(sid, loopCurrentVideo: true)
             }
+            // 跟随后镜像的内容会清掉持久化的「已清除」标记：内存标记一并忘记，停止跟随后该屏的连播才能重新开始
+            unmarkCleared(sid)
             return
         }
         let current = settings(sid)
@@ -695,7 +699,8 @@ final class SlideshowController: ObservableObject {
         for (i, key) in newKeys.enumerated() where indexByKey[key] == nil { indexByKey[key] = i }
         let oldOrderKeys = state.order.map { oldKeys[$0] }
         let oldPosition = state.position
-        let currentKey: String? = state.startPending || state.currentIsWeb || oldPosition >= oldOrderKeys.count
+        let currentKey: String? = state.startPending || state.currentOffQueue || state.currentIsWeb
+            || oldPosition >= oldOrderKeys.count
             ? nil : oldOrderKeys[oldPosition]
         let lastShownKey = state.lastShownIndex.flatMap { $0 < oldKeys.count ? oldKeys[$0] : nil }
 
@@ -823,6 +828,9 @@ final class SlideshowController: ObservableObject {
             state.position = pos
             state.lastShownIndex = mediaIndex
             state.startPending = false
+            state.currentOffQueue = false
+        } else {
+            state.currentOffQueue = true
         }
         guard content.type != .web else {
             dlog("slideshow: web content on \(screen.dv_localizedName); no triggers")
@@ -877,6 +885,7 @@ final class SlideshowController: ObservableObject {
         guard let state = states[sid], !state.order.isEmpty else { return }
         clearTimers(for: sid)
         state.startPending = false
+        state.currentOffQueue = false
         let count = state.order.count
         let start = min(max(state.position, 0), count - 1)
         var positions = Array(start..<count)

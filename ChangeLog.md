@@ -6,10 +6,24 @@ Release notes for **Desktop Video Wallpaper**, the free, open-source live wallpa
 
 [Download · 下载](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases) · [README](README.md) · [中文说明](README.zh-CN.md)
 
-Jump to · 跳转： [5.0 Preview](#version-50-preview-1208-2026-12-08) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
+Jump to · 跳转： [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
 
-### Version 5.0 Preview 1208 (2026-12-08)
+### Version 5.0 (2026-12-08)
 
+- 5.0 正式版：以下为今天的改动，5.0 周期内的全部变化见下方各预览版条目。从 4.1 升级后，壁纸、壁纸库、历史记录与文件权限自动迁移；注意从未选过播放模式的用户，默认模式由「始终播放」变为「自动」（窗口盖住壁纸时暂停）
+- 5.0 stable release: the entries below are today's changes; everything else in the 5.0 cycle is listed under the preview headers. Upgrading from 4.1 migrates wallpapers, the library, history and file access automatically; note that for users who never picked a playback mode the default changes from Always Play to Automatic (pause while windows cover the wallpaper)
+- 修复连播中手动换了一张不在队列里的壁纸后，再从队列移除别的项会立刻把这张壁纸换掉
+- Fix the slideshow replacing a wallpaper you just picked from outside the queue as soon as another item was removed from the queue
+- 修复屏幕被清除壁纸后设为跟随、再停止跟随，它自己的连播要到重启才恢复
+- Fix a screen whose wallpaper was cleared, then set to follow and un-followed, not restarting its own slideshow until relaunch
+- 在跟随中的屏幕上点历史记录，改为应用到它跟随的屏幕（原先只换本屏，与主屏不一致，并把主屏的缩放写进本屏自己的设置）
+- Clicking a history entry on a following screen now applies it to the screen it follows (it used to change only that screen, leaving it out of step with its leader and saving the leader's scale as its own)
+- 修复图片壁纸在连播中被手动暂停、随后关闭连播时，播放按钮消失、暂停无法取消
+- Fix the play button disappearing (leaving the pause stuck) when a slideshow was turned off while an image wallpaper was paused by the user
+- 几何遮挡判断与系统遮挡一样带 0.5 秒防抖（切换 App、拖动窗口经过时不再立刻暂停）；切换到「自动」模式、解除挂起时先刷新遮挡结果，不再短暂播放一下又暂停
+- Geometric cover detection now uses the same 0.5 s debounce as the system one (no instant pause when switching apps or dragging a window past); switching to Automatic or resuming from suspension refreshes the result first instead of briefly playing and pausing again
+- 数据安全加固：壁纸库 / 历史文件损坏被移到「.corrupt」后，之后的启动也不再清理书签（恢复该文件仍能找回文件权限）；书签文件存在但读取失败时不再当作空文件覆盖；旧版每屏书签迁移时先落盘再删除旧键
+- Data safety: after a damaged library / history file is moved to ".corrupt", later launches no longer purge bookmarks either (restoring the file still restores file access); a bookmark file that exists but cannot be read is no longer treated as empty and overwritten; bookmarks copied by the legacy per-screen migration are written to disk before the old keys are removed
 - 修复「自动」模式有时不暂停：系统只把完全不透明的窗口算作遮挡，毛玻璃窗口、半透明背景窗口（如开了透明度的终端）、不透明度小于 1 的窗口盖住壁纸时不会触发暂停。现在另外按窗口位置做几何判断（普通窗口合起来盖住检测区域即视为被遮挡；每秒检查一次，切换 App / 空间时立即检查，只读取窗口位置，不需要屏幕录制权限）
 - Fix Automatic mode sometimes not pausing: the system only counts fully opaque windows as covering, so vibrancy windows, windows with a translucent background (e.g. a terminal with transparency) and windows with an alpha below 1 never triggered the pause. The app now also checks window geometry (normal windows that together cover the detection area count as covering; checked once a second and immediately on app / Space switches; it reads window positions only and needs no Screen Recording permission)
 

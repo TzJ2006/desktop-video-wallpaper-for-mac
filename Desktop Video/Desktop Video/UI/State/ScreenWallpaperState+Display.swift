@@ -56,11 +56,12 @@ extension ScreenWallpaperState {
     /// 是否被用户手动暂停。
     var isUserPaused: Bool { hasContent && playState == .pausedByUser }
 
-    /// 是否可切换播放 / 暂停：视频与网页始终可以；图片仅在该屏由连播驱动时可以（暂停连播推进）。
+    /// 是否可切换播放 / 暂停：视频与网页始终可以；图片仅在该屏由连播驱动时可以（暂停连播推进），
+    /// 或仍带着人工暂停时（连播停止后也要能取消暂停，否则之后切到的视频会一直停着）。
     func canTogglePlayback(slideshowRunning: Bool) -> Bool {
         switch contentType {
         case .video, .web: return true
-        case .image: return slideshowRunning
+        case .image: return slideshowRunning || isUserPaused
         case .none: return false
         }
     }

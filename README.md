@@ -45,8 +45,6 @@ If you are looking for a video wallpaper / dynamic wallpaper / animated wallpape
 - 🌍 **Languages** — English, 简体中文, 繁體中文, Français, Español
 - 🔒 **Private by design** — sandboxed, read-only access to the files you pick, runs entirely offline (the network is used only for web wallpapers you add)
 
-> Some of the features above (web wallpapers, slideshow, library, the Liquid Glass redesign) arrive with **5.0**, currently available as a [preview release](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases).
-
 <p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 General settings: global mute, launch at login, appearance, language and screen saver" src="statics/screenshots/general-page.jpg" /></p>
 
 ## Install
@@ -61,8 +59,8 @@ If macOS says the app cannot be opened because it is from an unidentified develo
 
 | Version | macOS | Mac |
 | --- | --- | --- |
-| 5.0 (preview) | macOS 14 Sonoma or later | Apple Silicon and Intel (universal) |
-| 4.1 (stable) | macOS 12.4 or later | Apple Silicon and Intel |
+| 5.0 (latest) | macOS 14 Sonoma or later | Apple Silicon and Intel (universal) |
+| 4.1 (for older macOS) | macOS 12.4 or later | Apple Silicon and Intel |
 
 ## Usage
 

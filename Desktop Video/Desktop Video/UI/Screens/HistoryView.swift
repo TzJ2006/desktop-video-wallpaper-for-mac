@@ -78,7 +78,11 @@ struct HistoryView: View {
     }
 
     private func applyWallpaper(_ entry: HistoryRecord) {
-        guard let screen = screenObserver.selectedScreen else { return }
+        guard let selected = screenObserver.selectedScreen else { return }
+        // 跟随中的屏幕不单独换壁纸（会与主屏不一致，并把主屏的缩放写进它自己的配置）：改为应用到它跟随的屏幕，本屏随之镜像
+        let leader = ScreenSettingsStore.shared.activeLeaderID(forScreenID: selected.dv_displayUUID)
+            .flatMap { NSScreen.screen(forUUID: $0) }
+        let screen = leader ?? selected
         // 与画廊共用应用逻辑：沿用该屏当前音量，文件不可访问时先请求重新授权
         WallpaperApplier.apply(entry, to: screen)
     }

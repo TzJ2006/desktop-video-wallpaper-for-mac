@@ -12,8 +12,6 @@
 		<string>arm64</string>
 		<string>x86_64</string>
 	</array>
-	<!-- 预览版标签：CFBundleShortVersionString 只能是数字（MARKETING_VERSION），预览标签单独存放，随 ChangeLog 新版本标题一起更新 -->
-	<key>DVPreviewTag</key>
-	<string>Preview 1208</string>
+	<!-- 预览版在这里加 DVPreviewTag（字符串，如「Preview 1208」），显示在「关于」的版本号后；正式版不设置该键 -->
 </dict>
 </plist>

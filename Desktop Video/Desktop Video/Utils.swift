@@ -328,7 +328,13 @@ final class URLBookmarkFileStore: @unchecked Sendable {
     private func ensureLoadedLocked() {
         guard !loaded else { return }
         loaded = true
-        if let url = fileURL, let data = try? Data(contentsOf: url) {
+        if let url = fileURL, FileManager.default.fileExists(atPath: url.path),
+           (try? Data(contentsOf: url)) == nil {
+            // 文件存在但读不出来（I/O / 权限错误）：不能当作空文件，否则下一次保存会覆盖全部书签
+            loadFailed = true
+            writesDisabled = true
+            errorLog("URLBookmarks.plist exists but could not be read; writes disabled for this run")
+        } else if let url = fileURL, let data = try? Data(contentsOf: url) {
             if let dict = try? PropertyListDecoder().decode([String: Data].self, from: data) {
                 bookmarks = dict
             } else {

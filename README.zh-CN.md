@@ -45,8 +45,6 @@
 - 🌍 **多语言** —— 简体中文、繁體中文、English、Français、Español
 - 🔒 **隐私优先** —— 沙盒运行，对你选择的文件只有只读权限，完全离线（只有你添加的网页壁纸会联网）
 
-> 上面的部分功能（网页壁纸、自动连播、壁纸库、Liquid Glass 新界面）随 **5.0** 提供，目前可下载[预览版](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases)。
-
 <p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 通用设置：全局静音、开机自启动、外观、语言与屏幕保护程序" src="statics/screenshots/general-page.jpg" /></p>
 
 ## 安装
@@ -61,8 +59,8 @@
 
 | 版本 | macOS | 机型 |
 | --- | --- | --- |
-| 5.0（预览版） | macOS 14 Sonoma 及以上 | Apple 芯片与 Intel（通用二进制） |
-| 4.1（稳定版） | macOS 12.4 及以上 | Apple 芯片与 Intel |
+| 5.0（最新版） | macOS 14 Sonoma 及以上 | Apple 芯片与 Intel（通用二进制） |
+| 4.1（适用于旧系统） | macOS 12.4 及以上 | Apple 芯片与 Intel |
 
 ## 使用方法
 
