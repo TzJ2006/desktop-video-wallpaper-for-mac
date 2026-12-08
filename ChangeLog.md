@@ -6,7 +6,12 @@ Release notes for **Desktop Video Wallpaper**, the free, open-source live wallpa
 
 [Download · 下载](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases) · [README](README.md) · [中文说明](README.zh-CN.md)
 
-Jump to · 跳转： [5.0 Preview](#version-50-preview-1206-2026-12-06) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
+Jump to · 跳转： [5.0 Preview](#version-50-preview-1208-2026-12-08) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
+
+### Version 5.0 Preview 1208 (2026-12-08)
+
+- 修复「自动」模式有时不暂停：系统只把完全不透明的窗口算作遮挡，毛玻璃窗口、半透明背景窗口（如开了透明度的终端）、不透明度小于 1 的窗口盖住壁纸时不会触发暂停。现在另外按窗口位置做几何判断（普通窗口合起来盖住检测区域即视为被遮挡；每秒检查一次，切换 App / 空间时立即检查，只读取窗口位置，不需要屏幕录制权限）
+- Fix Automatic mode sometimes not pausing: the system only counts fully opaque windows as covering, so vibrancy windows, windows with a translucent background (e.g. a terminal with transparency) and windows with an alpha below 1 never triggered the pause. The app now also checks window geometry (normal windows that together cover the detection area count as covering; checked once a second and immediately on app / Space switches; it reads window positions only and needs no Screen Recording permission)
 
 ### Version 5.0 Preview 1206 (2026-12-06)
 

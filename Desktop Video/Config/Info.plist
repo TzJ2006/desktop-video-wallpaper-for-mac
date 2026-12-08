@@ -14,6 +14,6 @@
 	</array>
 	<!-- 预览版标签：CFBundleShortVersionString 只能是数字（MARKETING_VERSION），预览标签单独存放，随 ChangeLog 新版本标题一起更新 -->
 	<key>DVPreviewTag</key>
-	<string>Preview 1206</string>
+	<string>Preview 1208</string>
 </dict>
 </plist>

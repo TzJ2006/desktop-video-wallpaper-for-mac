@@ -37,6 +37,8 @@ final class ScreenSession {
   /// 屏保抑制检测 overlay（全屏，透明）
   private(set) var screensaverOverlay: NSWindow?
   private var occlusionToken: NSObjectProtocol?
+  /// 几何遮挡判断的最近结果（管理器定期刷新，见 `WindowCoverage`）：普通窗口合起来盖住了检测 overlay
+  private(set) var coveredByWindows = false
   private var screensaverOverlayToken: NSObjectProtocol?
 
   /// 当前内容（nil = 空屏）
@@ -177,6 +179,7 @@ final class ScreenSession {
     occlusionToken = nil
     occlusionOverlay?.orderOut(nil)
     occlusionOverlay = nil
+    coveredByWindows = false
   }
 
   /// 屏保检测 overlay：位于遮挡检测 overlay 之下、壁纸窗口之上。
@@ -199,10 +202,24 @@ final class ScreenSession {
   }
 
   /// 该屏是否被完全遮挡（仅看自己的遮挡检测 overlay）。overlay 未显示或处于浏览模式时视为可见。
+  /// 窗口服务器报告被遮挡，或几何判断发现普通窗口（含毛玻璃 / 半透明窗口）盖住了检测区域，都算被遮挡。
   var isOccluded: Bool {
     if isBrowsing { return false }
     guard let overlay = occlusionOverlay, overlay.isVisible else { return false }
-    return !overlay.occlusionState.contains(.visible)
+    return !overlay.occlusionState.contains(.visible) || coveredByWindows
+  }
+
+  /// 按几何遮挡结果更新 `coveredByWindows`；返回是否变化。overlay 不存在或未显示时为 false。
+  /// `windowBounds`：当前普通层窗口的 bounds（CoreGraphics 全局坐标）。
+  func updateWindowCoverage(windowBounds: [CGRect], primaryScreenHeight: CGFloat) -> Bool {
+    var covered = false
+    if let overlay = occlusionOverlay, overlay.isVisible {
+      let target = WindowCoverage.cgRect(fromAppKit: overlay.frame, primaryScreenHeight: primaryScreenHeight)
+      covered = WindowCoverage.isCovered(target, by: windowBounds)
+    }
+    guard covered != coveredByWindows else { return false }
+    coveredByWindows = covered
+    return true
   }
 
   /// 重设壁纸窗口与两个 overlay 的 frame（分辨率 / 排列变化后，只改 frame 不重建窗口）。
