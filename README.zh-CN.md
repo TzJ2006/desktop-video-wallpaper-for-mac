@@ -94,10 +94,22 @@ macOS 能原生播放或解码的格式都可以，例如 MP4、MOV、M4V 视频
 
 需要带 macOS 14 及以上 SDK 的 Xcode。
 
+只想编译应用时，可以只取最新版本，跳过示例素材。
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
+cd desktop-video-wallpaper-for-mac
+git sparse-checkout set "Desktop Video" docs scripts
+xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS" build
+```
+
+后续需要示例素材时，运行 `git sparse-checkout add demos`。
+
+如需完整历史和全部文件，请将上面的前三条命令替换为以下两条。
+
 ```bash
 git clone https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
 cd desktop-video-wallpaper-for-mac
-xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS" build
 ```
 
 技术栈：Swift、SwiftUI、AVFoundation、WebKit。贡献说明见 [AGENTS.md](AGENTS.md)。
