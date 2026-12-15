@@ -2,6 +2,9 @@
 *.dmg
 releases/
 
+# 从 Releases 下载的本地示例素材
+/demos/
+
 # macOS
 .DS_Store
 ~$*

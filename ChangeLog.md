@@ -16,6 +16,8 @@ Jump to · 跳转： [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-
 - Group README images under docs and installer artwork under scripts, and remove the retired SoundControl project, unused images and local tool permissions from the checkout
 - 在中英文 README 中补充跳过示例素材的轻量克隆方法和按需下载示例的命令
 - Document how to clone without sample media and fetch the samples later in both READMEs
+- 将示例图片和两段视频移至 V5.0 发布附件，在中英文 README 中添加下载链接并简化克隆命令
+- Move the sample image and both videos to the V5.0 release, link them from both READMEs and simplify cloning
 
 ### Version 5.0 (2026-12-08)
 
