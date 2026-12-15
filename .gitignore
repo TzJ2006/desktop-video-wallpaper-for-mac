@@ -4,15 +4,21 @@ releases/
 
 # macOS
 .DS_Store
+~$*
 
 # Xcode 个人状态与构建产物
 xcuserdata/
 *.xcuserstate
 DerivedData/
 build/
+*.xcarchive/
+*.xcresult/
+*.dSYM/
+*.dSYM.zip
 
 # 本地 Claude 设置
 .claude/settings.local.json
+.claude/settings.json
 
 # 审计前的本地源码备份
 .audit-backup/

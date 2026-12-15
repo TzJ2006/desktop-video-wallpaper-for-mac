@@ -12,6 +12,8 @@ Jump to · 跳转： [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-
 
 - 清理 Git 历史中的 Xcode 个人状态、DMG 和系统临时文件，合并开发分支并更新构建说明
 - Remove Xcode user state, DMGs and temporary files from Git history, merge development branches and update build notes
+- 将文档图片和安装包素材分别归入 docs 和 scripts，移出旧版 SoundControl 工程、冗余图片和本地工具权限配置
+- Group README images under docs and installer artwork under scripts, and remove the retired SoundControl project, unused images and local tool permissions from the checkout
 
 ### Version 5.0 (2026-12-08)
 
