@@ -51,7 +51,10 @@ Desktop Video/
 ChangeLog.md
 README.md / README.zh-CN.md / SECURITY.md
 scripts/make-dmg.sh             # styled, verified installer DMG
-archive/  statics/  demos/  docs/  releases/
+scripts/dmg/                    # installer artwork and editable background
+docs/                           # development notes and README images
+demos/                          # sample image and SDR/HDR video
+releases/                       # local build output (ignored)
 ```
 
 ## Development Guidelines

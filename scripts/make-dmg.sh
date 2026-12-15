@@ -23,8 +23,8 @@ APP_NAME="$(basename "$APP_PATH" .app)"
 # 卷名可用第 3 个参数覆盖；避免与已挂载的同名卷冲突
 VOL_NAME="${3:-$APP_NAME}"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-BG="$REPO_DIR/statics/background.png"
-ICON="$REPO_DIR/statics/icon.icns"
+BG="$REPO_DIR/scripts/dmg/background.png"
+ICON="$REPO_DIR/scripts/dmg/icon.icns"
 OUT_DMG="${2:-$REPO_DIR/releases/$APP_NAME.dmg}"
 
 # 窗口尺寸（背景图 1920x1080 在 Retina @2x 下显示为 960x540pt）
