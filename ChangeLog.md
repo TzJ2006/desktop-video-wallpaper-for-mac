@@ -8,6 +8,11 @@ Release notes for **Desktop Video Wallpaper**, the free, open-source live wallpa
 
 Jump to · 跳转： [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
 
+### Version 5.0 hot-fix 1 (2026-12-15)
+
+- 清理 Git 历史中的 Xcode 个人状态、DMG 和系统临时文件，合并开发分支并更新构建说明
+- Remove Xcode user state, DMGs and temporary files from Git history, merge development branches and update build notes
+
 ### Version 5.0 (2026-12-08)
 
 - 5.0 正式版：以下为今天的改动，5.0 周期内的全部变化见下方各预览版条目。从 4.1 升级后，壁纸、壁纸库、历史记录与文件权限自动迁移；注意从未选过播放模式的用户，默认模式由「始终播放」变为「自动」（窗口盖住壁纸时暂停）
@@ -200,6 +205,11 @@ Jump to · 跳转： [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-
 - The mini controller keeps its glass look on macOS 26 and 14/15 (the non-activating panel no longer always shows the flat fill), legacy blur is clipped to the rounded/circular shape, legacy cards no longer change tone when the window gains or loses focus, and the Automatic mode description is corrected
 - make-dmg.sh 的 ad-hoc 签名检测在 pipefail 下不再漏报；忽略 .audit-backup/（工程仍保持 ad-hoc 本地签名，无证书也能构建；分发需另行 Developer ID 签名并公证）
 - make-dmg.sh's ad-hoc signature check no longer misses under pipefail; ignore .audit-backup/ (the project keeps ad-hoc local signing so it builds without a certificate; distribution still needs Developer ID signing and notarization)
+
+### Version 5.0 Preview 1025 (2026-10-25)
+
+- 更新 CLAUDE.md：补充连播/播放列表、MediaAccess、主题与 Liquid Glass 架构说明，以及 periphery、DMG 打包命令与当前版本号格式
+- Update CLAUDE.md: document slideshow/playlist, MediaAccess, theming and Liquid Glass architecture, plus periphery and DMG packaging commands and the current version-header format
 
 ### Version 5.0 Preview 0626 (2026-06-26)
 
