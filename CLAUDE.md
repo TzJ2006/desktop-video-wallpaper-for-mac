@@ -18,6 +18,8 @@ xcodebuild \
   clean build
 ```
 
+The default Debug build is under `~/Library/Developer/Xcode/DerivedData/*/Build/Products/Debug/Desktop Video.app`. If Xcode is unavailable, mention that in the PR.
+
 Unit tests live in the `Desktop VideoTests` target; run them with:
 
 ```bash
