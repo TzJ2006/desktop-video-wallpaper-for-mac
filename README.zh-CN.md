@@ -69,7 +69,7 @@
 3. 点击 **选择文件或文件夹**，选中一个视频或图片，它会立即成为桌面壁纸；选择文件夹则会批量导入壁纸库。
 4. 可选：打开 **自动连播**、选择 **播放模式**，或在「通用」中开启 **屏幕保护程序**。
 
-可以在 [`demos`](demos) 文件夹下载示例素材。
+**下载示例素材**　[示例图片](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [SDR 视频](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [HDR 视频](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
 
 ![Desktop Video Wallpaper 演示：视频壁纸在 macOS 窗口后方播放](https://github.com/user-attachments/assets/39f8555f-e311-47ed-8d0c-00a610b10b22)
 
@@ -94,22 +94,12 @@ macOS 能原生播放或解码的格式都可以，例如 MP4、MOV、M4V 视频
 
 需要带 macOS 14 及以上 SDK 的 Xcode。
 
-只想编译应用时，可以只取最新版本，跳过示例素材。
+以下命令只下载最新版本。如需完整提交历史，请去掉 `--depth 1`。
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
+git clone --depth 1 https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
 cd desktop-video-wallpaper-for-mac
-git sparse-checkout set "Desktop Video" docs scripts
 xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS" build
-```
-
-后续需要示例素材时，运行 `git sparse-checkout add demos`。
-
-如需完整历史和全部文件，请将上面的前三条命令替换为以下两条。
-
-```bash
-git clone https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
-cd desktop-video-wallpaper-for-mac
 ```
 
 技术栈：Swift、SwiftUI、AVFoundation、WebKit。贡献说明见 [AGENTS.md](AGENTS.md)。
