@@ -14,6 +14,8 @@ Jump to · 跳转： [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-
 - Remove Xcode user state, DMGs and temporary files from Git history, merge development branches and update build notes
 - 将文档图片和安装包素材分别归入 docs 和 scripts，移出旧版 SoundControl 工程、冗余图片和本地工具权限配置
 - Group README images under docs and installer artwork under scripts, and remove the retired SoundControl project, unused images and local tool permissions from the checkout
+- 在中英文 README 中补充跳过示例素材的轻量克隆方法和按需下载示例的命令
+- Document how to clone without sample media and fetch the samples later in both READMEs
 
 ### Version 5.0 (2026-12-08)
 

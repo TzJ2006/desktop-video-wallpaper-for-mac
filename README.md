@@ -94,10 +94,22 @@ Anything macOS can play or decode natively — e.g. MP4, MOV and M4V video (incl
 
 Requires Xcode with the macOS 14+ SDK.
 
+For a smaller download, fetch the latest revision and skip the sample media.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
+cd desktop-video-wallpaper-for-mac
+git sparse-checkout set "Desktop Video" docs scripts
+xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS" build
+```
+
+To add the samples later, run `git sparse-checkout add demos`.
+
+For the full history and all files, use a standard clone instead of the first three commands above.
+
 ```bash
 git clone https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
 cd desktop-video-wallpaper-for-mac
-xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS" build
 ```
 
 Built with Swift, SwiftUI, AVFoundation and WebKit. See [AGENTS.md](AGENTS.md) for contribution notes.
