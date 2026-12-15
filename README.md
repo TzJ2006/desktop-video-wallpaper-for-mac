@@ -69,7 +69,7 @@ If macOS says the app cannot be opened because it is from an unidentified develo
 3. Click **Choose files or folders** and select a video or image — it becomes your wallpaper right away. Folders are imported into the library in bulk.
 4. Optional: turn on **Slideshow**, choose a **playback mode**, or enable the **screensaver** in General.
 
-Sample media to try is in the [`demos`](demos) folder.
+**Download samples**　[Image](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [SDR video](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [HDR video](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
 
 ![Desktop Video Wallpaper demo: a video wallpaper running behind macOS windows](https://github.com/user-attachments/assets/39f8555f-e311-47ed-8d0c-00a610b10b22)
 
@@ -94,22 +94,12 @@ Anything macOS can play or decode natively — e.g. MP4, MOV and M4V video (incl
 
 Requires Xcode with the macOS 14+ SDK.
 
-For a smaller download, fetch the latest revision and skip the sample media.
+This downloads the latest revision. Omit `--depth 1` to include the full commit history.
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
+git clone --depth 1 https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
 cd desktop-video-wallpaper-for-mac
-git sparse-checkout set "Desktop Video" docs scripts
 xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Video" -destination "platform=macOS" build
-```
-
-To add the samples later, run `git sparse-checkout add demos`.
-
-For the full history and all files, use a standard clone instead of the first three commands above.
-
-```bash
-git clone https://github.com/TzJ2006/desktop-video-wallpaper-for-mac.git
-cd desktop-video-wallpaper-for-mac
 ```
 
 Built with Swift, SwiftUI, AVFoundation and WebKit. See [AGENTS.md](AGENTS.md) for contribution notes.
