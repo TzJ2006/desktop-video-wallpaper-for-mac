@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="statics/icon.png" width="128" alt="Desktop Video Wallpaper 应用图标" />
+<img src="docs/images/icon.png" width="128" alt="Desktop Video Wallpaper 应用图标" />
 
 # Desktop Video Wallpaper
 
@@ -18,7 +18,7 @@
 
 </div>
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 主窗口：壁纸预览、播放模式、自动连播与壁纸库" src="statics/screenshots/wallpaper-page.jpg" /></p>
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 主窗口：壁纸预览、播放模式、自动连播与壁纸库" src="docs/images/screenshots/wallpaper-page.jpg" /></p>
 
 ## 这是什么？
 
@@ -45,7 +45,7 @@
 - 🌍 **多语言** —— 简体中文、繁體中文、English、Français、Español
 - 🔒 **隐私优先** —— 沙盒运行，对你选择的文件只有只读权限，完全离线（只有你添加的网页壁纸会联网）
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 通用设置：全局静音、开机自启动、外观、语言与屏幕保护程序" src="statics/screenshots/general-page.jpg" /></p>
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 通用设置：全局静音、开机自启动、外观、语言与屏幕保护程序" src="docs/images/screenshots/general-page.jpg" /></p>
 
 ## 安装
 

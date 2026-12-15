@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="statics/icon.png" width="128" alt="Desktop Video Wallpaper app icon" />
+<img src="docs/images/icon.png" width="128" alt="Desktop Video Wallpaper app icon" />
 
 # Desktop Video Wallpaper
 
@@ -18,7 +18,7 @@ Set videos, images, GIFs and web pages as your Mac desktop wallpaper — per dis
 
 </div>
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 main window: wallpaper preview, playback mode, slideshow and wallpaper library" src="statics/screenshots/wallpaper-page.jpg" /></p>
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 main window: wallpaper preview, playback mode, slideshow and wallpaper library" src="docs/images/screenshots/wallpaper-page.jpg" /></p>
 
 ## What is it?
 
@@ -45,7 +45,7 @@ If you are looking for a video wallpaper / dynamic wallpaper / animated wallpape
 - 🌍 **Languages** — English, 简体中文, 繁體中文, Français, Español
 - 🔒 **Private by design** — sandboxed, read-only access to the files you pick, runs entirely offline (the network is used only for web wallpapers you add)
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 General settings: global mute, launch at login, appearance, language and screen saver" src="statics/screenshots/general-page.jpg" /></p>
+<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 General settings: global mute, launch at login, appearance, language and screen saver" src="docs/images/screenshots/general-page.jpg" /></p>
 
 ## Install
 
