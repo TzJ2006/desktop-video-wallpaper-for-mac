@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Studio collection",
+  "more": "https://example.org/studio/",
+  "license": "https://example.org/studio/licenses.html",
+  "wallpapers": [
+    {
+      "id": "water-01",
+      "type": "video",
+      "title": "Evening tide",
+      "url": "media/tide-1080.mp4",
+      "author": "Example Studio",
+      "tags": ["coast", "sea", "海岸"],
+      "source": "https://example.org/studio/tide",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "rain-01",
+      "type": "image",
+      "title": "Pixel rain",
+      "url": "media/rain.gif",
+      "tags": ["pixel", "rain", "雨"]
+    },
+    {
+      "id": "clock-01",
+      "type": "web",
+      "title": "Clock",
+      "url": "https://example.org/clock/"
+    }
+  ]
+}

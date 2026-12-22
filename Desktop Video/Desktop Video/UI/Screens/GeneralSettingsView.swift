@@ -15,6 +15,8 @@ struct GeneralSettingsView: View {
     // 语言需要重启才生效：「原始值」用于判断是否真的改变，以及「放弃」时回退。
     // 屏保开关与延迟由 ScreensaverSettings 实时应用，无需重启。
     @State private var originalLanguage = UserDefaults.standard.string(forKey: "selectedLanguage") ?? "system"
+    @State private var showStorageSheet = false
+    @State private var storageBytes: Int64 = 0
 
     /// 屏保延迟输入框：限制 1–1440 分钟，避免 0 或负数导致屏保立即触发。
     private static let delayFormatter: NumberFormatter = {
@@ -34,8 +36,15 @@ struct GeneralSettingsView: View {
 
             preferencesCard
             screensaverCard
+            storageCard
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { storageBytes = MediaStores.inspectManagedDownloads().totalBytes }
+        .sheet(isPresented: $showStorageSheet, onDismiss: {
+            storageBytes = MediaStores.inspectManagedDownloads().totalBytes
+        }) {
+            DownloadStorageSheet()
+        }
     }
 
     // MARK: - 通用偏好
@@ -128,6 +137,25 @@ struct GeneralSettingsView: View {
                     // 实时生效（ScreensaverSettings 通知屏保控制器重排计时器）；兜底防止写入小于 1 分钟的值
                     if newValue < 1 { screensaverSettings.delayMinutes = 1 }
                     dlog("screensaverDelayMinutes changed to \(newValue)")
+                }
+            }
+        }
+    }
+
+    // MARK: - 下载与存储
+
+    private var storageCard: some View {
+        CardSection(title: L("StorageTitle"), systemImage: "internaldrive") {
+            settingRow(L("StorageManagedUsage")) {
+                HStack(spacing: 10) {
+                    Text(verbatim: DownloadStorageManager.formatBytes(storageBytes))
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(theme.secondaryText)
+                    Button(L("StorageManage")) {
+                        dlog("Opening download storage sheet from General Settings")
+                        showStorageSheet = true
+                    }
+                    .controlSize(.small)
                 }
             }
         }

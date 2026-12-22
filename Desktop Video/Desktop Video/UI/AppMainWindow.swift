@@ -29,6 +29,7 @@ struct AppMainWindow: View {
                 VStack(alignment: .center, spacing: 16) {
                     switch vm.selection {
                     case .wallpaper: WallpaperView()
+                    case .discover: DiscoverView()
                     case .history:  HistoryView()
                     case .general:  GeneralSettingsView()
                     }

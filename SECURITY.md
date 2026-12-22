@@ -10,7 +10,7 @@
 | App Version | macOS            |
 | ----------- | ---------------- |
 | 4.x         | 12.4 or later    |
-| 5.0         | 14.0 or later (26 recommended) |
+| 5.0, 6.0    | 14.0 or later (26 recommended) |
 
 ## Reporting a Vulnerability
 

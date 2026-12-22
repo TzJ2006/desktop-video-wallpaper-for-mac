@@ -35,8 +35,10 @@ extension SharedWallpaperWindowManager {
       if let leader = settings.activeLeaderID(forScreenID: sid) { leaders[sid] = leader }
     }
     for (sid, _) in activeLeaderByFollower where leaders[sid] == nil {
-      dlog("screen \(sid) no longer follows; back to its own scale")
+      dlog("screen \(sid) no longer follows; back to its own scale and playbackRate")
       applyMirroredScale(WallpaperScaleMode.persisted(forScreenID: sid), toScreenID: sid)
+      let ownRate = VideoRenderer.clampPlaybackRate(ScreenConfigStore.load(sid)?.playbackRate ?? 1.0)
+      applyMirroredPlaybackRate(ownRate, toScreenID: sid)
     }
     activeLeaderByFollower = leaders
     for (follower, leader) in leaders {
@@ -73,16 +75,20 @@ extension SharedWallpaperWindowManager {
     if let target = sessions[follower]?.renderer, target.contentType == source.contentType,
        MediaAccess.isSameMedia(target.url, source.url) {
       applyMirroredScale(scale, toScreenID: follower)
-      if source.contentType == .video { alignMirroredVideo(followerID: follower, leaderID: leader) }
+      if let sourceVideo = sessions[leader]?.video {
+        applyMirroredPlaybackRate(sourceVideo.playbackRate, toScreenID: follower)
+        alignMirroredVideo(followerID: follower, leaderID: leader)
+      }
       return
     }
     dlog("mirror \(source.url.lastPathComponent) from \(leader) to \(screen.dv_localizedName)")
     switch source.contentType {
     case .video:
       // 跟随者的视频总是循环：根屏幕的连播视频播完时由根屏幕的下一项驱动切换
+      let leaderRate = sessions[leader]?.video?.playbackRate ?? 1.0
       showVideo(
         for: screen, url: source.url, scale: scale, volume: storedVolume(forScreenID: follower),
-        allowReuse: false, loop: true, record: false)
+        allowReuse: false, loop: true, playbackRate: leaderRate, record: false)
       alignMirroredVideo(followerID: follower, leaderID: leader)
     case .image:
       showImage(for: screen, url: source.url, scale: scale, record: false)
@@ -97,6 +103,15 @@ extension SharedWallpaperWindowManager {
     guard let session = sessions[sid], let renderer = session.renderer, renderer.scale != scale else { return }
     renderer.applyScale(scale)
     session.applyPresentation()
+    refreshUIState(sid)
+  }
+
+  /// 把视频播放倍速应用到跟随者（不写入跟随者自己的配置）。
+  func applyMirroredPlaybackRate(_ rate: Float, toScreenID sid: String) {
+    guard let video = sessions[sid]?.video else { return }
+    let clamped = VideoRenderer.clampPlaybackRate(rate)
+    guard video.playbackRate != clamped else { return }
+    video.applyPlaybackRate(clamped)
     refreshUIState(sid)
   }
 

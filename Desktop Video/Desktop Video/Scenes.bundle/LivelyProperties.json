@@ -1,0 +1,6 @@
+{
+  "hue": { "type": "slider", "text": "SceneHue", "min": 0, "max": 360, "value": 202 },
+  "speed": { "type": "slider", "text": "SceneSpeed", "min": 1, "max": 100, "value": 35 },
+  "fps": { "type": "slider", "text": "SceneFPS", "min": 10, "max": 60, "value": 30 },
+  "density": { "type": "slider", "text": "SceneDensity", "min": 50, "max": 150, "value": 100 }
+}

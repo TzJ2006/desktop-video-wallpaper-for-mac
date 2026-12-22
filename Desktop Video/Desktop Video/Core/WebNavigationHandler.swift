@@ -37,6 +37,37 @@ class WebNavigationHandler: NSObject, WKNavigationDelegate, WKUIDelegate {
         SharedWallpaperWindowManager.shared.handleWebContentProcessTerminated(webView)
     }
 
+    /// 限制离线壁纸包只能导航到自身的 `dv-wallpaper://` 资源（或错误页 `about:`），防止跳转到外网或本地 `file://`。
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
+    ) {
+        let isOfflinePackage = webView.configuration.urlSchemeHandler(forURLScheme: WebWallpaperPackage.scheme) != nil
+        if isOfflinePackage, let targetURL = navigationAction.request.url {
+            let scheme = targetURL.scheme?.lowercased() ?? ""
+            if scheme == "about" {
+                decisionHandler(.allow)
+                return
+            }
+            if scheme == WebWallpaperPackage.scheme {
+                if let currentHost = webView.url?.host?.lowercased(),
+                   let targetHost = targetURL.host?.lowercased(),
+                   currentHost != targetHost {
+                    dlog("blocked cross-package navigation from \(currentHost) to \(targetHost)")
+                    decisionHandler(.cancel)
+                    return
+                }
+                decisionHandler(.allow)
+                return
+            }
+            dlog("blocked external navigation from offline package: \(targetURL.absoluteString)")
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
     /// 无法在页面内显示的响应（下载等）直接取消，避免页面被替换或进入错误状态。
     func webView(
         _ webView: WKWebView,
@@ -109,6 +140,10 @@ class WebNavigationHandler: NSObject, WKNavigationDelegate, WKUIDelegate {
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
+        if webView.configuration.urlSchemeHandler(forURLScheme: WebWallpaperPackage.scheme) != nil {
+            dlog("blocked popup from offline package: \(navigationAction.request.url?.absoluteString ?? "nil")")
+            return nil
+        }
         let browsing = SharedWallpaperWindowManager.shared.isBrowsing(webView)
         dlog("web popup request (browsing=\(browsing)): \(navigationAction.request.url?.absoluteString ?? "nil")")
         if browsing, navigationAction.targetFrame == nil, let url = navigationAction.request.url,

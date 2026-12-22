@@ -14,9 +14,18 @@ extension WallpaperMediaRef {
     var isWeb: Bool { contentType == "web" }
     var fileName: String { url?.lastPathComponent ?? urlString }
 
-    /// 用于界面展示的名称。网页取 host（或完整 URL），文件取文件名。
+    /// 用于界面展示的名称。离线场景与社区网页包显示可读标题，普通网页取 host（或完整 URL），文件取文件名。
     var displayName: String {
-        if isWeb { return url?.host ?? urlString }
+        if isWeb, let url {
+            if let scene = OfflineScene.from(url: url) {
+                return scene.title
+            }
+            if url.scheme?.lowercased() == WebWallpaperPackage.scheme,
+               let host = url.host?.lowercased(), !host.isEmpty {
+                return host
+            }
+            return url.host ?? urlString
+        }
         return fileName
     }
 }

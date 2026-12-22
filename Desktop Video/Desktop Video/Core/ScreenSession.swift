@@ -124,6 +124,7 @@ final class ScreenSession {
     } else {
       let frame = screen.frame
       let win = WallpaperWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+      win.hasShadow = false
       win.contentView = NSView(frame: frame)
       controller = WallpaperWindowController(window: win)
       windowController = controller
@@ -145,6 +146,7 @@ final class ScreenSession {
 
   private func makeOverlay(frame: CGRect, level: NSWindow.Level) -> NSWindow {
     let overlay = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+    overlay.hasShadow = false
     overlay.level = level
     overlay.isOpaque = false
     overlay.backgroundColor = .clear  // keep fully transparent for occlusion checks

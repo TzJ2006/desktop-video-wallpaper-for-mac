@@ -382,6 +382,23 @@ final class ScreenConfigPlaybackSettingsTests: XCTestCase {
         XCTAssertNil(config.followsScreenID)
         XCTAssertFalse(config.hasPlaybackSettings)
     }
+
+    @MainActor
+    func testPlaybackRateRoundTripClampAndRemoval() throws {
+        XCTAssertEqual(VideoRenderer.clampPlaybackRate(1.5), 1.5)
+        XCTAssertEqual(VideoRenderer.clampPlaybackRate(0.05), 0.25)
+        XCTAssertEqual(VideoRenderer.clampPlaybackRate(5.0), 2.0)
+        XCTAssertEqual(VideoRenderer.clampPlaybackRate(.nan), 1.0)
+        XCTAssertEqual(VideoRenderer.clampPlaybackRate(.infinity), 1.0)
+
+        var config = configWithEverything()
+        config.playbackRate = 1.5
+        let decoded = try JSONDecoder().decode(ScreenConfig.self, from: JSONEncoder().encode(config))
+        XCTAssertEqual(decoded.playbackRate, 1.5)
+
+        let kept = ScreenConfig.afterRemoval(of: config)
+        XCTAssertNil(kept?.playbackRate)
+    }
 }
 
 /// 连播播放顺序中的移动（「下一首播放」/ 点击队列行）。

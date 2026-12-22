@@ -109,6 +109,23 @@ extension SharedWallpaperWindowManager {
     web.snapshot(completion: completion)
   }
 
+  /// 更新某屏当前离线壁纸包的 Lively 参数并持久化。
+  func applyLivelyProperty(name: String, value: LivelyPropertyValue, forScreenID sid: String) {
+    guard let web = sessions[sid]?.web else { return }
+    web.applyLivelyProperty(name: name, value: value)
+  }
+
+  /// 将某屏当前离线壁纸包的 Lively 参数恢复默认值。
+  func resetLivelyProperties(forScreenID sid: String) {
+    guard let web = sessions[sid]?.web else { return }
+    web.resetLivelyProperties()
+  }
+
+  /// 获取某屏当前离线壁纸包的参数文档（无参数返回 nil）。
+  func livelyProperties(forScreenID sid: String) -> LivelyPropertiesDocument? {
+    sessions[sid]?.web?.livelyProperties
+  }
+
   // MARK: - WebKit 缓存
 
   /// 清理网页壁纸 WebView 留下的持久化 HTTP 缓存（网络 / 磁盘 / 离线缓存），保留 cookies 与 localStorage，

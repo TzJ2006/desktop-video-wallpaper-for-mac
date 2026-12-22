@@ -32,6 +32,8 @@ final class ScreenWallpaperState: ObservableObject {
   @Published private(set) var playState: SharedWallpaperWindowManager.ScreenPlayState = .pausedAutomatically
   /// 该屏保存的音量（不含全局静音覆盖）
   @Published private(set) var storedVolume: Float = 1.0
+  /// 该屏视频播放倍速（默认 1.0x）
+  @Published private(set) var playbackRate: Float = 1.0
   @Published private(set) var scaleMode: WallpaperScaleMode = .fill
   @Published private(set) var isBrowsing = false
   @Published private(set) var needsReauthorization = false
@@ -47,6 +49,7 @@ final class ScreenWallpaperState: ObservableObject {
     var contentURL: URL?
     var playState: SharedWallpaperWindowManager.ScreenPlayState
     var storedVolume: Float
+    var playbackRate: Float = 1.0
     var scaleMode: WallpaperScaleMode
     var isBrowsing: Bool
     var needsReauthorization: Bool
@@ -59,6 +62,7 @@ final class ScreenWallpaperState: ObservableObject {
     if contentURL != snapshot.contentURL { contentURL = snapshot.contentURL }
     if playState != snapshot.playState { playState = snapshot.playState }
     if storedVolume != snapshot.storedVolume { storedVolume = snapshot.storedVolume }
+    if playbackRate != snapshot.playbackRate { playbackRate = snapshot.playbackRate }
     if scaleMode != snapshot.scaleMode { scaleMode = snapshot.scaleMode }
     if isBrowsing != snapshot.isBrowsing { isBrowsing = snapshot.isBrowsing }
     if needsReauthorization != snapshot.needsReauthorization { needsReauthorization = snapshot.needsReauthorization }

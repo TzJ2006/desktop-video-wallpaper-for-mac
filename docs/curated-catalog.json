@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Desktop Video Curated (ESO CC BY 4.0)",
+  "more": "https://www.eso.org/public/videos/",
+  "license": "https://www.eso.org/public/outreach/copyright/",
+  "wallpapers": [
+    {
+      "id": "eso-alma-timelapse-2",
+      "type": "video",
+      "title": "ALMA Milky Way Time-lapse II",
+      "category": "cosmos",
+      "resolution": "4K / 1080p",
+      "author": "P. Horálek / ESO",
+      "tags": ["cosmos", "space", "milky way", "alma", "stars", "night", "nature", "银河", "星空", "天文台", "宇宙"],
+      "thumbnail": "https://www.eso.org/public/archives/videos/videoframe/timelapse_horalek_alma2.jpg",
+      "variants": [
+        { "label": "1080p H.264", "url": "https://www.eso.org/public/archives/videos/hd_1080p25_screen/timelapse_horalek_alma2.mp4" },
+        { "label": "4K H.264", "url": "https://www.eso.org/public/archives/videos/ultra_hd/timelapse_horalek_alma2.mp4" }
+      ],
+      "source": "https://www.eso.org/public/videos/timelapse_horalek_alma2/",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "eso-alma-timelapse-4",
+      "type": "video",
+      "title": "ALMA Antennas Under the Stars IV",
+      "category": "cosmos",
+      "resolution": "4K / 1080p",
+      "author": "P. Horálek / ESO",
+      "tags": ["cosmos", "space", "stars", "observatory", "alma", "night", "nature", "星空", "夜空", "射电望远镜", "宇宙"],
+      "thumbnail": "https://www.eso.org/public/archives/videos/videoframe/timelapse_horalek_alma4.jpg",
+      "variants": [
+        { "label": "1080p H.264", "url": "https://www.eso.org/public/archives/videos/hd_1080p25_screen/timelapse_horalek_alma4.mp4" },
+        { "label": "4K H.264", "url": "https://www.eso.org/public/archives/videos/ultra_hd/timelapse_horalek_alma4.mp4" }
+      ],
+      "source": "https://www.eso.org/public/videos/timelapse_horalek_alma4/",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "eso-alma-timelapse-1",
+      "type": "video",
+      "title": "ALMA Night Sky Rotation I",
+      "category": "cosmos",
+      "resolution": "4K / 1080p",
+      "author": "P. Horálek / ESO",
+      "tags": ["cosmos", "space", "night", "timelapse", "alma", "stars", "星空", "延时", "宇宙"],
+      "thumbnail": "https://www.eso.org/public/archives/videos/videoframe/timelapse_horalek_alma1.jpg",
+      "variants": [
+        { "label": "1080p H.264", "url": "https://www.eso.org/public/archives/videos/hd_1080p25_screen/timelapse_horalek_alma1.mp4" },
+        { "label": "4K H.264", "url": "https://www.eso.org/public/archives/videos/ultra_hd/timelapse_horalek_alma1.mp4" }
+      ],
+      "source": "https://www.eso.org/public/videos/timelapse_horalek_alma1/",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "eso-alma-timelapse-3",
+      "type": "video",
+      "title": "Chajnantor Plateau Star Trails III",
+      "category": "cosmos",
+      "resolution": "4K / 1080p",
+      "author": "P. Horálek / ESO",
+      "tags": ["cosmos", "space", "desert", "plateau", "stars", "alma", "nature", "星轨", "高原", "自然", "宇宙"],
+      "thumbnail": "https://www.eso.org/public/archives/videos/videoframe/timelapse_horalek_alma3.jpg",
+      "variants": [
+        { "label": "1080p H.264", "url": "https://www.eso.org/public/archives/videos/hd_1080p25_screen/timelapse_horalek_alma3.mp4" },
+        { "label": "4K H.264", "url": "https://www.eso.org/public/archives/videos/ultra_hd/timelapse_horalek_alma3.mp4" }
+      ],
+      "source": "https://www.eso.org/public/videos/timelapse_horalek_alma3/",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ]
+}
