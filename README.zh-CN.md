@@ -73,9 +73,11 @@ Desktop Video 使用 Swift 和 SwiftUI 开发，无需账号，不收集使用�
 
 ### 操作演示
 
-在壁纸库中从机翼晚霞切换到窗外雪景，把播放倍速调到 0.5×，暂停并恢复播放，最后收起窗口查看桌面。两段视频均由作者拍摄。
+从机翼晚霞切换到窗外雪景，再打开「探索」，将鼠标悬停在「流体渐变」上预览。点击「自定义」，拖动色相滑块，最后点击「应用」查看全屏效果。
 
-<p align="center"><img width="900" alt="在壁纸库里从机翼晚霞切到窗外雪景并调节播放倍速" src="docs/images/screenshots/usage-zh.webp" /></p>
+<p align="center"><a href="docs/images/screenshots/discover-demo.mp4"><img width="896" alt="探索动态壁纸，将流体渐变从暖橙调到深蓝并应用到桌面" src="docs/images/screenshots/discover-demo.webp" /></a></p>
+
+[观看有声演示（15 秒，MP4）](docs/images/screenshots/discover-demo.mp4)
 
 **下载示例素材**　[示例图片](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [窗外雪景（SDR）](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [机翼晚霞（HDR）](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
 

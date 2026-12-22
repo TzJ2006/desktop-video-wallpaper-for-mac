@@ -10,8 +10,8 @@ Jump to · 跳转： [6.0](#version-60-2026-12-22) · [5.0](#version-50-2026-12-
 
 ### Version 6.0 (2026-12-22)
 
-- 更新中英文 README 的探索、壁纸与通用设置截图，用作者拍摄的机翼和雪景演示切换壁纸、调速和暂停播放
-- Refresh Discover, Wallpaper and General screenshots in both READMEs and demonstrate wallpaper switching, speed and pause controls with the author’s flight and snowfall footage
+- 更新中英文 README 截图和 15 秒有声演示，展示作者拍摄的机翼晚霞和雪景，以及在「探索」中预览、调色和应用流体渐变的过程
+- Refresh both READMEs with new screenshots and a 15-second demo with sound featuring the author’s flight and snowfall footage and showing how to preview, recolor and apply a fluid wallpaper in Discover
 
 - 发布 6.0 正式版，更新版本号、系统要求表与自选文件读写权限说明
 - Release 6.0 and update the version, compatibility table and user-selected file access notes

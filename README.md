@@ -73,9 +73,11 @@ If macOS says the app cannot be opened because it is from an unidentified develo
 
 ### Watch it in action
 
-Switch from a sunset above the clouds to falling snow, slow playback to 0.5×, pause, resume and hide the window to see the desktop. Both clips were filmed by the app’s author.
+Switch from a sunset flight to falling snow, then open **Discover** and hover over **Fluid Plasma** to preview it. Click **Customize**, drag the hue slider and click **Apply** to see the result on the desktop.
 
-<p align="center"><img width="900" alt="Switch from a plane wing at sunset to falling snow and adjust playback speed" src="docs/images/screenshots/usage.webp" /></p>
+<p align="center"><a href="docs/images/screenshots/discover-demo.mp4"><img width="896" alt="Preview a fluid wallpaper in Discover, shift its colors from orange to deep blue and apply it to the desktop" src="docs/images/screenshots/discover-demo.webp" /></a></p>
+
+[Watch with sound (15 seconds, MP4, Chinese interface)](docs/images/screenshots/discover-demo.mp4)
 
 **Download samples**　[Image](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [Snowfall (SDR)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [Above the clouds (HDR)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
 
