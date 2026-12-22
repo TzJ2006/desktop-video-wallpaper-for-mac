@@ -10,6 +10,9 @@ Jump to · 跳转： [6.0](#version-60-2026-12-22) · [5.0](#version-50-2026-12-
 
 ### Version 6.0 (2026-12-22)
 
+- 更新中英文 README 的探索、壁纸与通用设置截图，用作者拍摄的机翼和雪景演示切换壁纸、调速和暂停播放
+- Refresh Discover, Wallpaper and General screenshots in both READMEs and demonstrate wallpaper switching, speed and pause controls with the author’s flight and snowfall footage
+
 - 发布 6.0 正式版，更新版本号、系统要求表与自选文件读写权限说明
 - Release 6.0 and update the version, compatibility table and user-selected file access notes
 - 将自定义下载隔离在带标记的专用子目录中，防止清理用户已有的同名文件夹，并添加回归测试

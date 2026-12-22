@@ -18,16 +18,15 @@ Set videos, images, GIFs and web pages as your Mac desktop wallpaper — per dis
 
 </div>
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 main window: wallpaper preview, playback mode, slideshow and wallpaper library" src="docs/images/screenshots/wallpaper-page.jpg" /></p>
+<p align="center"><img width="900" alt="Desktop Video 6.0 Discover with a live Pixel City preview and offline scenes" src="docs/images/screenshots/discover-page.jpg" /></p>
 
-## What is it?
+**New here?** Open **Discover → Featured**, hover over a scene to preview it, then click **Apply**. You can also use your own videos, images, GIFs or web pages.
 
-**Desktop Video Wallpaper** turns any local video (MP4, MOV, HDR…), image, animated GIF or web page into a live wallpaper on macOS. It is a lightweight native app written in Swift and SwiftUI — no Electron, no account, no telemetry, no cloud. Everything stays on your Mac.
-
-If you are looking for a video wallpaper / dynamic wallpaper / animated wallpaper app for Mac, or an open-source alternative to Wallpaper Engine on macOS, this is it.
+Desktop Video is a native Swift and SwiftUI app. Each display has its own wallpaper and playback settings. No account or analytics.
 
 ## Features
 
+- 🧭 **Discover** — browse built-in scenes, search Wallhaven, subscribe to catalogs and import web wallpaper packages
 - 🎬 **Video wallpapers** — loop any local video as your desktop background, streamed straight from the file with low memory use; HDR video is supported
 - 🖼 **Image and GIF wallpapers** — still images and animated images
 - 🌐 **Web wallpapers** — use any web page or HTML animation as a wallpaper, with a browse mode to interact with it
@@ -45,7 +44,7 @@ If you are looking for a video wallpaper / dynamic wallpaper / animated wallpape
 - 🌍 **Languages** — English, 简体中文, 繁體中文, Français, Español
 - 🔒 **Private by design** — sandboxed, read/write access to user-selected files and folders for managed downloads. Local playback works offline. Discover loads covers when featured cards appear. Opening Wallhaven loads recommendations. Online web wallpapers, previews, searches, subscription updates and downloads also use the network
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 General settings: global mute, launch at login, appearance, language and screen saver" src="docs/images/screenshots/general-page.jpg" /></p>
+<p align="center"><img width="900" alt="General settings for appearance, screen saver and downloads" src="docs/images/screenshots/general-page.jpg" /></p>
 
 ## Install
 
@@ -64,14 +63,34 @@ If macOS says the app cannot be opened because it is from an unidentified develo
 
 ## Usage
 
-1. Open **Desktop Video Wallpaper**.
-2. Pick the display you want to change.
-3. Click **Choose files or folders** and select a video or image — it becomes your wallpaper right away. Folders are imported into the library in bulk.
-4. Optional: turn on **Slideshow**, choose a **playback mode**, or enable the **screensaver** in General.
+### Set a video as your wallpaper
 
-**Download samples**　[Image](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [SDR video](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [HDR video](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
+1. Open **Wallpaper**. If you have multiple displays, select the one you want to change.
+2. Click **Choose File or Folder…** in **Library**. A single video plays immediately. Selecting several files or a folder imports them together.
+3. Click a thumbnail to switch wallpapers. Adjust **Speed** (0.25×–2×), scaling and volume beside the preview. Turn on **Slideshow** to rotate through a queue.
 
-![Desktop Video Wallpaper demo: a video wallpaper running behind macOS windows](https://github.com/user-attachments/assets/39f8555f-e311-47ed-8d0c-00a610b10b22)
+<p align="center"><img width="900" alt="Wallpaper controls and video library with two sample clips" src="docs/images/screenshots/wallpaper-page.jpg" /></p>
+
+### Watch it in action
+
+Switch from a sunset above the clouds to falling snow, slow playback to 0.5×, pause, resume and hide the window to see the desktop. Both clips were filmed by the app’s author.
+
+<p align="center"><img width="900" alt="Switch from a plane wing at sunset to falling snow and adjust playback speed" src="docs/images/screenshots/usage.webp" /></p>
+
+**Download samples**　[Image](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [Snowfall (SDR)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [Above the clouds (HDR)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
+
+## Discover
+
+| Tab | What you can do |
+| --- | --- |
+| **Featured** | Preview 12 built-in offline scenes. Choose **Customize** to adjust color, speed and frame rate. Preview or download ESO time-lapses in 1080p or 4K (CC BY 4.0). |
+| **Wallhaven** | Search SFW images by keyword, resolution or aspect ratio. Choose **Add to Library** to download an image before applying it. |
+| **[Subscriptions](docs/subscriptions.md)** | Add JSON v1 or Aerial feeds, search cached catalogs offline, choose video quality and refresh manually. |
+| **Packages** | Import compatible Lively `.zip` or `.lively` archives and local HTML5/WebGL folders. Offline packages cannot access the network. Inline scripts are disabled by default and can be enabled per package. |
+
+Open **Downloads** in Discover or manage storage in **General** to choose a folder, reveal files in Finder or clear unused downloads. Video downloads support resuming.
+
+Waves uses [Vanta](https://github.com/tengbao/vanta) and Three.js. See [third-party licenses](Desktop%20Video/Desktop%20Video/Scenes.bundle/SceneLicenses.txt).
 
 ## FAQ
 
@@ -85,7 +104,7 @@ The default *Automatic* mode pauses playback whenever the desktop is covered by 
 Yes. Each display has its own wallpaper and settings, and the wallpaper is shown on all Spaces.
 
 **Does it upload anything?**
-No. There is no account, analytics or cloud sync. Files are read locally and never modified.
+The app does not upload local wallpapers or sync your library. Online searches send keywords to the search provider. Web pages, covers, previews, feeds and downloads contact their respective hosts.
 
 **Which formats are supported?**
 Anything macOS can play or decode natively — e.g. MP4, MOV and M4V video (including HDR), and JPEG, PNG, HEIC and GIF images.
@@ -104,25 +123,10 @@ xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Vid
 
 Built with Swift, SwiftUI, AVFoundation and WebKit. See [AGENTS.md](AGENTS.md) for contribution notes.
 
-## Discover
-
-Preview **12 built-in offline dynamic scenes** — Aurora, Fluid Plasma, Rain Glass, Waves, Cloud Sea, Silk, Stardust, Pixel City, Pixel Campfire, Chronos Clock, Ink Wash and Cyber Grid. Hover any card for a live preview, filter by category or tag, adjust hue, speed, frame limit and render scale, and edit parameters live from the wallpaper inspector. Waves uses [Vanta](https://github.com/tengbao/vanta) and Three.js ([licenses](Desktop%20Video/Desktop%20Video/Scenes.bundle/SceneLicenses.txt)).
-
-Browse the bundled offline snapshot of **curated CC BY 4.0 ESO astronomy time-lapses** (1080p/4K H.264 MP4) with on-demand resumable downloads, HTTPS-only redirects, mirror fallback and optional SHA-256 verification.
-
-Select **Wallhaven** to search SFW wallpapers with sorting, resolution, aspect-ratio filters and quick topics. Add JPEG/PNG results to the library or apply them directly.
-
-Use [**Subscriptions**](docs/subscriptions.md) to add JSON v1 or Aerial feeds (including one-click recommended feeds), search cached indexes offline, pick video quality, and manage resumable transfers.
-
-Use **Packages** to import community Lively `.zip` / `.lively` archives or local HTML5/WebGL folders safely (blocking Zip-Slip, symlinks, executables and external network access). Inline `<script>` tags are blocked by default and can be enabled per package with explicit confirmation.
-
-Manage managed download space and safely purge unreferenced downloads from Discover or General Settings without ever touching your local files.
-
 ## Roadmap
 
 - More curated online sources
 - More performance work for many simultaneous video streams
-- Video walkthrough
 
 ## Feedback
 
