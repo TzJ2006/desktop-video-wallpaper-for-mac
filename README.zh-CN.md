@@ -18,16 +18,15 @@
 
 </div>
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 主窗口：壁纸预览、播放模式、自动连播与壁纸库" src="docs/images/screenshots/wallpaper-page.jpg" /></p>
+<p align="center"><img width="900" alt="Desktop Video 6.0 探索页，实时预览像素夜城并浏览离线场景" src="docs/images/screenshots/discover-page-zh.jpg" /></p>
 
-## 这是什么？
+**第一次用？** 打开「探索」→「精选」，把鼠标移到场景卡片上预览，点击「应用」即可换上动态壁纸。也可以直接使用自己的视频、图片、GIF 或网页。
 
-**Desktop Video Wallpaper** 可以把任意本地视频（MP4、MOV、HDR 等）、图片、动图 GIF 或网页变成 macOS 上的动态壁纸。它是用 Swift 和 SwiftUI 编写的轻量原生应用 —— 不是 Electron，不需要账号，没有数据统计，也没有云端同步，所有内容都留在你的 Mac 上。
-
-如果你在找 Mac 上的视频壁纸 / 动态壁纸 / 动态桌面软件，或者 macOS 上 Wallpaper Engine 的开源替代品，可以试试它。
+Desktop Video 使用 Swift 和 SwiftUI 开发，无需账号，不收集使用统计。每块显示器都可以独立设置壁纸和播放方式。
 
 ## 功能特点
 
+- 🧭 **探索** —— 预览内置场景、搜索 Wallhaven、订阅壁纸源或导入网页壁纸包
 - 🎬 **视频壁纸** —— 循环播放任意本地视频作为桌面背景，直接从文件流式读取，内存占用低；支持 HDR 视频
 - 🖼 **图片与 GIF 壁纸** —— 静态图片和动图都可以
 - 🌐 **网页壁纸** —— 把任意网页或 HTML 动画设为壁纸，并可进入浏览模式与页面交互
@@ -45,7 +44,7 @@
 - 🌍 **多语言** —— 简体中文、繁體中文、English、Français、Español
 - 🔒 **隐私优先** —— 沙盒运行，为管理下载可读写你选择的文件和文件夹，本地播放可离线使用。显示精选卡片时会联网加载封面，打开 Wallhaven 时会加载推荐。在线网页壁纸、在线预览、搜索、订阅更新和下载也会联网
 
-<p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 通用设置：全局静音、开机自启动、外观、语言与屏幕保护程序" src="docs/images/screenshots/general-page.jpg" /></p>
+<p align="center"><img width="900" alt="通用设置中的外观、屏幕保护程序和下载管理" src="docs/images/screenshots/general-page-zh.jpg" /></p>
 
 ## 安装
 
@@ -64,14 +63,36 @@
 
 ## 使用方法
 
-1. 打开 **Desktop Video Wallpaper**。
-2. 选择要设置壁纸的显示器。
-3. 点击 **选择文件或文件夹**，选中一个视频或图片，它会立即成为桌面壁纸；选择文件夹则会批量导入壁纸库。
-4. 可选：打开 **自动连播**、选择 **播放模式**，或在「通用」中开启 **屏幕保护程序**。
+### 用自己的视频做壁纸
 
-**下载示例素材**　[示例图片](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [SDR 视频](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [HDR 视频](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
+1. 打开「壁纸」。连接了多台显示器时，先选择要设置的屏幕。
+2. 在「壁纸库」点击「选择文件或文件夹…」。选择一个视频会立即应用，选择多个文件或文件夹会批量导入。
+3. 点击视频缩略图切换壁纸。在预览右侧调整「播放倍速」（0.25×–2×）、缩放和音量。要轮换播放多段视频，打开「自动连播」。
 
-![Desktop Video Wallpaper 演示：视频壁纸在 macOS 窗口后方播放](https://github.com/user-attachments/assets/39f8555f-e311-47ed-8d0c-00a610b10b22)
+<p align="center"><img width="900" alt="壁纸页的播放倍速、自动连播和两段示例视频" src="docs/images/screenshots/wallpaper-page-zh.jpg" /></p>
+
+### 操作演示
+
+从机翼晚霞切换到窗外雪景，再打开「探索」，将鼠标悬停在「流体渐变」上预览。点击「自定义」，拖动色相滑块，最后点击「应用」查看全屏效果。
+
+<p align="center"><a href="docs/images/screenshots/discover-demo.mp4"><img width="896" alt="探索动态壁纸，将流体渐变从暖橙调到深蓝并应用到桌面" src="docs/images/screenshots/discover-demo.webp" /></a></p>
+
+[观看有声演示（15 秒，MP4）](docs/images/screenshots/discover-demo.mp4)
+
+**下载示例素材**　[示例图片](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/exampleimg.png) · [窗外雪景（SDR）](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideo.mp4) · [机翼晚霞（HDR）](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/download/V5.0/examplevideoHDR.mp4)
+
+## 探索
+
+| 标签页 | 可以做什么 |
+| --- | --- |
+| **精选** | 预览 12 款内置离线场景，点击「自定义」调整配色、速度和帧率。也可预览并下载 ESO 天文延时视频（CC BY 4.0，1080p 或 4K）。 |
+| **Wallhaven** | 按关键词、分辨率或宽高比查找安全分级图片，点击「加入壁纸库」下载后应用。 |
+| **[订阅](docs/subscriptions.md)** | 添加 JSON v1 或 Aerial 订阅源，离线搜索已缓存的目录，选择画质并按需刷新。 |
+| **壁纸包** | 导入兼容的 Lively `.zip`、`.lively` 或本地 HTML5/WebGL 文件夹。离线包禁止联网，内联脚本默认关闭，可逐包启用。 |
+
+在「探索」顶部或「通用」中打开**下载管理**，可选择下载位置、在访达中定位文件，或清理未被引用的下载。视频支持断点续传。
+
+波浪场景使用 [Vanta](https://github.com/tengbao/vanta) 和 Three.js，详见[第三方许可](Desktop%20Video/Desktop%20Video/Scenes.bundle/SceneLicenses.txt)。
 
 ## 常见问题
 
@@ -85,7 +106,7 @@
 支持。每块屏幕有各自的壁纸和设置，壁纸会显示在所有桌面上。
 
 **会上传我的数据吗？**
-不会。没有账号、统计或云同步；文件只在本地读取，且不会被修改。
+应用不会上传本地壁纸或同步壁纸库。使用在线搜索时，关键词会发送给对应服务。在线网页、封面、预览、订阅和下载会向相应的网站发起请求。
 
 **支持哪些格式？**
 macOS 能原生播放或解码的格式都可以，例如 MP4、MOV、M4V 视频（含 HDR），以及 JPEG、PNG、HEIC、GIF 图片。
@@ -104,25 +125,10 @@ xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Vid
 
 技术栈：Swift、SwiftUI、AVFoundation、WebKit。贡献说明见 [AGENTS.md](AGENTS.md)。
 
-## 探索
-
-离线体验 **12 款内置动态场景** —— 极光、流体渐变、雨夜玻璃、波浪、云海、流光、星尘、像素夜城、像素营火、时序时钟、水墨与霓虹网格。悬停卡片可触发单实例实时预览，支持按分类和标签筛选，自定义色相、速度、帧率上限与渲染比例，并可在墙纸检查器中随时调参。波浪使用 [Vanta](https://github.com/tengbao/vanta) 和 Three.js（[许可说明](Desktop%20Video/Desktop%20Video/Scenes.bundle/SceneLicenses.txt)）。
-
-内置 **ESO CC BY 4.0 天文延时视频精选快照**（1080p / 4K H.264 MP4），显示卡片时自动加载封面，点击下载时支持断点续传、HTTPS 安全重定向、镜像回退与可选 SHA-256 校验。
-
-在 **Wallhaven** 按排序、分辨率、比例与快捷主题搜索安全分级图片，支持直接下载入库或立即应用。
-
-在 [**订阅**](docs/subscriptions.md) 添加 JSON v1 或 Aerial 在线源（含推荐源一键订阅），离线检索缓存索引并选择视频画质，刷新完全由用户手动触发。
-
-在 **壁纸包** 安全导入社区 Lively `.zip` / `.lively` 压缩包或本地 HTML5/WebGL 文件夹，自动拦截路径穿越、符号链接、可执行文件与外部网络访问；内联 `<script>` 默认禁用，可按包显式确认开启（仍禁止联网）。
-
-可在「探索」顶部或「通用设置」查看托管下载目录占用，安全清理未被壁纸库、历史、队列和当前屏幕引用的下载文件，绝不会触碰用户本地素材。
-
 ## 未来计划
 
 - 更多精选在线壁纸源
 - 多视频流同时播放的进一步性能优化
-- 视频用法演示
 
 ## 反馈
 
