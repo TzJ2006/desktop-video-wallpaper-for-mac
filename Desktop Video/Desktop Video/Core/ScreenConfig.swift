@@ -29,6 +29,8 @@ struct ScreenConfig: Codable, Equatable {
   var scale: WallpaperScaleMode?
   /// 该屏保存的音量（不受全局静音影响）
   var volume: Float?
+  /// 该屏视频播放倍速（nil = 默认 1.0x）
+  var playbackRate: Float?
   /// 最近一次使用的自定义百分比（切到适应 / 填充后仍保留，供 UI 恢复滑块位置）
   var lastCustomPercent: Double?
   /// 用户在连播开启时清除了该屏壁纸：重启后连播不再自动为它填充内容，

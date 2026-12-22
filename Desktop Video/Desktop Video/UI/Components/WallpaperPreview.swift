@@ -140,10 +140,10 @@ struct WallpaperPreview: View {
             }
             guard let web = SharedWallpaperWindowManager.shared.sessions[sid]?.web else { return }
             let webView = web.webView
-            // 加载失败显示本地错误页（或页面不是 http/https）时不截图、不计入尝试：
+            // 加载失败显示本地错误页（或页面不是受支持的网页）时不截图、不计入尝试：
             // 错误页不能当作该网站的缩略图；错误页消失后 isShowingWebErrorPage 变化会重启任务。
             guard Self.isSnapshottableWebPage(webView, sid: sid) else {
-                dlog("preview web snapshot skipped (error page or non-http page) for \(url.host ?? url.absoluteString)")
+                dlog("preview web snapshot skipped (error page or unsupported page) for \(url.host ?? url.absoluteString)")
                 return
             }
             let snapshot: NSImage?
@@ -176,12 +176,12 @@ struct WallpaperPreview: View {
         if thumbnail != nil { loadedID = contentID }
     }
 
-    /// 该屏网页是否可作为网站缩略图截取：未显示本地错误页，且当前页面 URL 为 http/https。
+    /// 该屏网页是否可作为网站缩略图截取：未显示本地错误页，且当前页面为在线网页或离线壁纸包。
     private static func isSnapshottableWebPage(_ webView: WKWebView, sid: String) -> Bool {
         let manager = SharedWallpaperWindowManager.shared
         guard let web = manager.sessions[sid]?.web, web.webView === webView, !web.isShowingErrorPage else { return false }
         let scheme = webView.url?.scheme?.lowercased()
-        return scheme == "http" || scheme == "https"
+        return scheme == "http" || scheme == "https" || scheme == "dv-wallpaper"
     }
 }
 

@@ -20,6 +20,8 @@ struct SidebarView: View {
                 switch item {
                 case .wallpaper:
                     SidebarItem(icon: "sparkles", name: L("Wallpaper"), selection: item, current: $selection)
+                case .discover:
+                    SidebarItem(icon: "safari", name: L("Discover"), selection: item, current: $selection)
                 case .history:
                     SidebarItem(icon: "clock.arrow.circlepath", name: L("History"), selection: item, current: $selection)
                 case .general:

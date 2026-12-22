@@ -6,7 +6,57 @@ Release notes for **Desktop Video Wallpaper**, the free, open-source live wallpa
 
 [Download · 下载](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases) · [README](README.md) · [中文说明](README.zh-CN.md)
 
-Jump to · 跳转： [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
+Jump to · 跳转： [6.0](#version-60-2026-12-22) · [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
+
+### Version 6.0 (2026-12-22)
+
+- 发布 6.0 正式版，更新版本号、系统要求表与自选文件读写权限说明
+- Release 6.0 and update the version, compatibility table and user-selected file access notes
+- 将自定义下载隔离在带标记的专用子目录中，防止清理用户已有的同名文件夹，并添加回归测试
+- Isolate custom downloads in a marked subfolder to protect existing user folders during cleanup and add regression tests
+
+- 改为显示精选卡片时自动加载 ESO 封面，修正视频和封面链接，保留旧下载识别，同步更新五种语言的联网说明
+- Load ESO covers when featured cards appear, correct video and cover URLs, recognize earlier downloads and update network notices in five languages
+- 限制封面传输与解码尺寸，取消无人使用的请求，避免预览重复读取视频，并补充封面解析测试
+- Bound cover transfers and decoded dimensions, cancel unused requests, avoid redundant video reads during preview and test cover decoding
+- 简化 Wallhaven 首次加载为单个转圈，避免保存或删除图片后重新加载整页缩略图，并移除搜索词日志
+- Show a single spinner on initial Wallhaven load, keep thumbnails when saving or deleting images and omit search terms from logs
+
+- 新增 9 款内置离线动态壁纸（极光、流体渐变、雨夜玻璃、云海、像素夜城、像素营火、时序时钟、水墨、霓虹网格），共 12 款零联网动态场景
+- Add 9 built-in offline dynamic scenes (Aurora, Fluid Plasma, Rain Glass, Cloud Sea, Pixel City, Pixel Campfire, Chronos Clock, Ink Wash, Cyber Grid) for 12 total zero-network scenes
+- 升级下载传输引擎：支持断点续传、最多 3 次 HTTPS 安全重定向、镜像回退与可选 SHA-256 校验，并新增托管下载空间统计与引用安全清理弹窗
+- Upgrade transfer engine with resumable downloads, HTTPS-only redirects (max 3 hops), mirror fallback and optional SHA-256 verification, plus managed download storage stats and reference-checked cleanup sheet
+- 重构「探索」页为商店式布局：新增焦点横幅、分类标签、单实例悬停实时预览、精选在线视频快照（ESO CC BY 4.0）以及 Wallhaven 排序/分辨率/比例筛选与快捷主题
+- Redesign Discover into a store-style layout with spotlight banner, category chips, single-instance hover live preview, curated CC BY 4.0 ESO video snapshot, and Wallhaven sort/resolution/ratio filters with quick topics
+- 新增社区 Lively `.zip` / `.lively` / 本地文件夹安全导入器与壁纸包管理页（拦截路径穿越、符号链接与可执行文件），支持按包确认启用内联脚本并在墙纸检查器实时调参
+- Add safe Lively `.zip`/`.lively`/folder importer and Packages view (blocking Zip-Slip, symlinks and executables), per-package opt-in inline script toggle, and live parameter editing in the wallpaper inspector
+- 补充全部 5 种语言本地化、协议文档与单元测试，覆盖场景隔离、断点校验、存储清理与壁纸包安全导入
+- Update 5-language localizations, subscription docs and unit/integration tests covering scene isolation, transfer integrity, storage cleanup and package import security
+- 新增按显示器保存的视频播放倍速调节（0.25×–2×），并在跟随模式间自动同步
+- Add per-display video playback speed control (0.25×–2×) synced across followed displays
+- 升级下载管理弹窗：支持自定义下载位置（安全作用域书签）及恢复默认、查看已下载视频/图片列表、在访达中定位与单文件安全删除
+- Upgrade Downloads manager sheet with custom download location (security-scoped bookmark) and reset, downloaded video/image list, Reveal in Finder, and safe single-file deletion
+- 新增探索页与订阅页视频预览弹层（本地文件或轻量 HTTPS 流式循环播放、首帧与封面按需加载）
+- Add video preview sheet in Discover and Subscriptions (local or lightweight HTTPS looping preview, on-demand first frame and cover loading)
+- 将 Wallhaven 默认页改为随机推荐（带 6 位 seed 与「换一批」按钮），补充快捷筛选与重试状态
+- Switch Wallhaven tab default to random recommendations with 6-character seed and Shuffle button, plus quick presets and retry state
+- 显式关闭壁纸窗口与检测 overlay 的窗口阴影（系统顶部菜单栏半透明薄雾需在 macOS 系统设置中调整）
+- Explicitly disable window shadows on wallpaper and detection overlay windows (macOS system menu bar translucency is controlled in System Settings)
+- 从推荐订阅中移除含 `example.org` 占位地址的示例源，并为内置精选源添加远程不可用时的离线快照回退
+- Remove the placeholder `example.org` spec example from recommended feeds and fall back to the bundled offline snapshot when the curated feed is unreachable
+
+- 新增 JSON v1 与 Aerial 在线订阅、手动刷新、本地检索、多画质选择、下载进度与取消，提供中英文协议示例和测试
+- Add JSON v1 and Aerial subscriptions, manual refresh, local search, quality selection, download progress and cancellation with bilingual documentation, a sample feed and tests
+- 将内置场景迁至统一的网页包加载器和 Lively 参数面板，保留各屏设置，拦截元数据符号链接并在网络隔离规则失败时停止加载
+- Move built-in scenes to the shared web package loader and Lively panel, preserve display settings, reject metadata symlinks and stop loading if isolation rules fail
+- 新增按需联网的 Wallhaven 安全分级搜索、分页、原作链接、下载校验与入库，支持在 Finder 管理下载文件
+- Add on-demand Wallhaven SFW search, paging, source links, validated image imports and Finder access to downloads
+- 新增按显示器保存场景参数、五种语言界面、第三方许可说明及在线搜索模拟测试，更新中英文隐私与使用说明
+- Save scene controls per display, localize Discover in five languages, include third-party notices and mock search tests, and update both privacy and usage guides
+- 新增离线 HTML5 / WebGL 壁纸包加载器（`dv-wallpaper://` 隔离协议、路径安全与 CSP / 网络拦截）、Lively 参数协议解析与原生 SwiftUI 参数面板
+- Add offline HTML5/WebGL wallpaper package loader (`dv-wallpaper://` isolated scheme, path safety, CSP and network blocking), Lively properties parser and native SwiftUI properties panel
+- 新增「探索」离线动态场景原型（Vanta.js Waves、Silk、Stars）以及离线安全、冻结暂停与性能基准测试
+- Add offline Discover dynamic scene prototypes (Vanta.js Waves, Silk, Stars) along with offline security, freeze-pause and performance benchmark tests
 
 ### Version 5.0 hot-fix 1 (2026-12-15)
 

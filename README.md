@@ -5,7 +5,7 @@
 # Desktop Video Wallpaper
 
 **A free, open-source live wallpaper app for macOS.**
-Set videos, images, GIFs and web pages as your Mac desktop wallpaper — per display, fully offline.
+Set videos, images, GIFs and web pages as your Mac desktop wallpaper — per display, with offline playback for local files and built-in scenes.
 
 [![Latest release](https://img.shields.io/github/v/release/TzJ2006/desktop-video-wallpaper-for-mac?label=release)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/TzJ2006/desktop-video-wallpaper-for-mac/total)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases)
@@ -43,7 +43,7 @@ If you are looking for a video wallpaper / dynamic wallpaper / animated wallpape
 - 🪟 **Liquid Glass design** — native look on macOS 26 Tahoe, with automatic fallbacks on macOS 14 and 15; light and dark appearance
 - 🚀 **Launch at login**
 - 🌍 **Languages** — English, 简体中文, 繁體中文, Français, Español
-- 🔒 **Private by design** — sandboxed, read-only access to the files you pick, runs entirely offline (the network is used only for web wallpapers you add)
+- 🔒 **Private by design** — sandboxed, read/write access to user-selected files and folders for managed downloads. Local playback works offline. Discover loads covers when featured cards appear. Opening Wallhaven loads recommendations. Online web wallpapers, previews, searches, subscription updates and downloads also use the network
 
 <p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 General settings: global mute, launch at login, appearance, language and screen saver" src="docs/images/screenshots/general-page.jpg" /></p>
 
@@ -59,7 +59,7 @@ If macOS says the app cannot be opened because it is from an unidentified develo
 
 | Version | macOS | Mac |
 | --- | --- | --- |
-| 5.0 (latest) | macOS 14 Sonoma or later | Apple Silicon and Intel (universal) |
+| 6.0 (latest) | macOS 14 Sonoma or later | Apple Silicon and Intel (universal) |
 | 4.1 (for older macOS) | macOS 12.4 or later | Apple Silicon and Intel |
 
 ## Usage
@@ -104,9 +104,23 @@ xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Vid
 
 Built with Swift, SwiftUI, AVFoundation and WebKit. See [AGENTS.md](AGENTS.md) for contribution notes.
 
+## Discover
+
+Preview **12 built-in offline dynamic scenes** — Aurora, Fluid Plasma, Rain Glass, Waves, Cloud Sea, Silk, Stardust, Pixel City, Pixel Campfire, Chronos Clock, Ink Wash and Cyber Grid. Hover any card for a live preview, filter by category or tag, adjust hue, speed, frame limit and render scale, and edit parameters live from the wallpaper inspector. Waves uses [Vanta](https://github.com/tengbao/vanta) and Three.js ([licenses](Desktop%20Video/Desktop%20Video/Scenes.bundle/SceneLicenses.txt)).
+
+Browse the bundled offline snapshot of **curated CC BY 4.0 ESO astronomy time-lapses** (1080p/4K H.264 MP4) with on-demand resumable downloads, HTTPS-only redirects, mirror fallback and optional SHA-256 verification.
+
+Select **Wallhaven** to search SFW wallpapers with sorting, resolution, aspect-ratio filters and quick topics. Add JPEG/PNG results to the library or apply them directly.
+
+Use [**Subscriptions**](docs/subscriptions.md) to add JSON v1 or Aerial feeds (including one-click recommended feeds), search cached indexes offline, pick video quality, and manage resumable transfers.
+
+Use **Packages** to import community Lively `.zip` / `.lively` archives or local HTML5/WebGL folders safely (blocking Zip-Slip, symlinks, executables and external network access). Inline `<script>` tags are blocked by default and can be enabled per package with explicit confirmation.
+
+Manage managed download space and safely purge unreferenced downloads from Discover or General Settings without ever touching your local files.
+
 ## Roadmap
 
-- Online wallpaper gallery
+- More curated online sources
 - More performance work for many simultaneous video streams
 - Video walkthrough
 

@@ -670,6 +670,7 @@ final class SharedWallpaperWindowManager {
       contentURL: renderer?.url,
       playState: playState(forScreenID: sid),
       storedVolume: storedVolume(forScreenID: sid),
+      playbackRate: storedPlaybackRate(forScreenID: sid),
       scaleMode: renderer?.scale ?? WallpaperScaleMode.persisted(forScreenID: sid),
       isBrowsing: session?.isBrowsing ?? false,
       needsReauthorization: session?.needsReauthorization ?? false,

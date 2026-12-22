@@ -99,6 +99,14 @@ extension SharedWallpaperWindowManager {
     return ScreenConfigStore.load(sid)?.volume ?? 1.0
   }
 
+  /// 屏幕保存的视频播放倍速（优先当前视频渲染器，其次持久化配置，默认 1.0）。
+  func storedPlaybackRate(forScreenID sid: String) -> Float {
+    if let rate = sessions[sid]?.video?.playbackRate {
+      return VideoRenderer.clampPlaybackRate(rate)
+    }
+    return VideoRenderer.clampPlaybackRate(ScreenConfigStore.load(sid)?.playbackRate ?? 1.0)
+  }
+
   /// 某屏当前生效的缩放模式：优先取当前内容，其次取持久化值（从未保存过时为「填充」）。
   func currentScaleMode(for screen: NSScreen) -> WallpaperScaleMode {
     let sid = screen.dv_displayUUID
@@ -236,7 +244,7 @@ extension SharedWallpaperWindowManager {
   ///   - onFailure: 加载失败（含播放项 status 变为 .failed）时回调（连播据此跳过该项）。
   func showVideo(
     for screen: NSScreen, url: URL, scale: WallpaperScaleMode, volume: Float, allowReuse: Bool = true,
-    loop: Bool = true, record: Bool = true,
+    loop: Bool = true, playbackRate: Float? = nil, record: Bool = true,
     onReady: (() -> Void)? = nil, onFailure: (() -> Void)? = nil
   ) {
     let session = session(for: screen)
@@ -244,13 +252,15 @@ extension SharedWallpaperWindowManager {
     session.reframe(to: screen, overlayFrame: Self.overlayFrame(for: screen.frame))
     // 全局静音时调用方可能传入 0（旧调用约定），此时沿用该屏保存的音量，避免把 0 写入持久化
     let volume = (AppState.shared.isGlobalMuted && volume == 0) ? storedVolume(forScreenID: sid) : volume
-    dlog("show video \(url.lastPathComponent) on \(screen.dv_localizedName) scale=\(scale) volume=\(volume) UID=\(sid)")
+    let resolvedRate = VideoRenderer.clampPlaybackRate(playbackRate ?? storedPlaybackRate(forScreenID: sid))
+    dlog("show video \(url.lastPathComponent) on \(screen.dv_localizedName) scale=\(scale) volume=\(volume) rate=\(resolvedRate) UID=\(sid)")
 
     // 快速路径：同屏同源时复用现有播放器（该视频已失败 / 文件不可用时不复用，重新打开文件）
     if allowReuse, !session.needsReauthorization, let video = session.video, video.url == url {
       dlog("reuse existing video player on same screen \(sid)")
       video.volume = volume
       video.applyScale(scale)
+      video.applyPlaybackRate(resolvedRate)
       if record { session.pausedByUser = false }
       video.failureHandler = onFailure
       video.applyOutputVolume()
@@ -286,7 +296,7 @@ extension SharedWallpaperWindowManager {
 
     let renderer = VideoRenderer(
       url: url, playableURL: playableURL, scope: access.scope, scale: scale, volume: volume, loop: loop,
-      frame: contentView.bounds, screenID: sid)
+      playbackRate: resolvedRate, frame: contentView.bounds, screenID: sid)
     renderer.failureHandler = onFailure
     renderer.onReadyToPlay = { [weak self] in self?.applyPlaybackPolicy(for: sid) }
     renderer.onItemFailed = { [weak self, weak renderer] _ in
@@ -405,6 +415,19 @@ extension SharedWallpaperWindowManager {
     // 跟随者使用根屏幕的缩放（只应用、不写入跟随者自己的配置）
     for follower in ScreenSettingsStore.shared.followerIDs(ofScreenID: sid) {
       applyMirroredScale(scale, toScreenID: follower)
+    }
+    notifyContentChanged()
+  }
+
+  /// 设置某屏视频播放倍速：实时更新当前视频、持久化到 ScreenConfig 并同步给跟随者。
+  func setPlaybackRate(_ rate: Float, for screen: NSScreen) {
+    let sid = screen.dv_displayUUID
+    let clamped = VideoRenderer.clampPlaybackRate(rate)
+    dlog("set playbackRate \(clamped) for \(screen.dv_localizedName)")
+    sessions[sid]?.video?.applyPlaybackRate(clamped)
+    ScreenConfigStore.update(sid) { $0.playbackRate = clamped }
+    for follower in ScreenSettingsStore.shared.followerIDs(ofScreenID: sid) {
+      applyMirroredPlaybackRate(clamped, toScreenID: follower)
     }
     notifyContentChanged()
   }
@@ -536,7 +559,7 @@ extension SharedWallpaperWindowManager {
     switch kind {
     case .video:
       dlog("restoring video \(url.lastPathComponent) on \(screen.dv_localizedName)")
-      showVideo(for: screen, url: url, scale: scale, volume: volume, record: false)
+      showVideo(for: screen, url: url, scale: scale, volume: volume, playbackRate: config.playbackRate, record: false)
       onSettled?()
     case .image:
       dlog("restoring image \(url.lastPathComponent) on \(screen.dv_localizedName)")

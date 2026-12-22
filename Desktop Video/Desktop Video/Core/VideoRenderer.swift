@@ -17,11 +17,20 @@ import AVKit
 final class VideoRenderer: WallpaperRenderer {
   /// 视频播放项的前向缓冲时长（秒）：本地文件无需大缓冲，限制解码预读以降低内存与功耗。
   static let forwardBufferDuration: TimeInterval = 4
+  /// 支持的视频播放倍速列表。
+  static let supportedPlaybackRates: [Float] = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+
+  /// 将播放倍速限制在安全范围内（非有限值回退为 1.0）。
+  static func clampPlaybackRate(_ rate: Float) -> Float {
+    guard rate.isFinite else { return 1.0 }
+    return min(max(rate, 0.25), 2.0)
+  }
 
   let url: URL
   let screenID: String
   private(set) var scale: WallpaperScaleMode
   var volume: Float
+  private(set) var playbackRate: Float
   var contentType: SharedWallpaperWindowManager.ContentType { .video }
   var isPlayable: Bool { true }
   var view: NSView { container }
@@ -61,18 +70,20 @@ final class VideoRenderer: WallpaperRenderer {
   ///   - scope: 已启动的安全作用域，渲染器负责在 invalidate 时释放
   init(
     url: URL, playableURL: URL, scope: SecurityScopedAccess?, scale: WallpaperScaleMode, volume: Float,
-    loop: Bool, frame: CGRect, screenID: String
+    loop: Bool, playbackRate: Float = 1.0, frame: CGRect, screenID: String
   ) {
     self.url = url
     self.scope = scope
     self.scale = scale
     self.volume = volume
+    self.playbackRate = Self.clampPlaybackRate(playbackRate)
     self.screenID = screenID
     self.isLooping = loop
 
     // 直接以文件 URL 创建资源：AVFoundation 自行按需读取缓冲
     asset = AVURLAsset(url: playableURL, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
     player = AVQueuePlayer()
+    player.defaultRate = self.playbackRate
     player.automaticallyWaitsToMinimizeStalling = false
     // 壁纸不应阻止显示器休眠，也不应投放到外部播放设备
     player.preventsDisplaySleepDuringVideoPlayback = false
@@ -148,7 +159,10 @@ final class VideoRenderer: WallpaperRenderer {
       player.pause()
       player.removeAllItems()
       enqueueSingleItem(at: time)
-      if wasPlaying { player.play() }
+      if wasPlaying {
+        player.defaultRate = playbackRate
+        player.play()
+      }
       dlog("video on screen \(screenID) converted to play-once")
     }
   }
@@ -281,6 +295,18 @@ final class VideoRenderer: WallpaperRenderer {
     container.layoutSubtreeIfNeeded()
   }
 
+  /// 更新视频播放倍速；若正在播放则立即生效，否则更新 defaultRate 供恢复时使用。
+  func applyPlaybackRate(_ rate: Float) {
+    guard !invalidated else { return }
+    let clamped = Self.clampPlaybackRate(rate)
+    playbackRate = clamped
+    player.defaultRate = clamped
+    if player.rate != 0 {
+      player.rate = clamped
+    }
+    dlog("video playbackRate set to \(clamped) on screen \(screenID)")
+  }
+
   /// 有效输出音量：全局静音时为 0（仅输出覆盖，不改保存的音量），否则为保存的音量。
   /// 音量为 0 时静音并停用音轨（不再解码音频、不占用音频设备），大于 0 时恢复音轨。
   func applyOutputVolume() {
@@ -317,6 +343,7 @@ final class VideoRenderer: WallpaperRenderer {
       return true
     }
     guard player.rate == 0, player.currentItem != nil || looper != nil, !hasReachedEnd else { return false }
+    player.defaultRate = playbackRate
     player.play()
     return true
   }

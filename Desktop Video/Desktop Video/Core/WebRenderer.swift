@@ -15,6 +15,8 @@ import WebKit
 final class WebRenderer: WallpaperRenderer {
   /// 冻结前的延迟：让暂停后的最后一帧先完成绘制，再截取快照。
   private static let freezeDelay: TimeInterval = 1.0
+  /// 冻结延迟（默认 1.0 s，可由测试调短）。
+  var freezeDelay: TimeInterval = WebRenderer.freezeDelay
   /// 网络失败重试的退避上限（秒）。
   private static let retryMaxDelay: TimeInterval = 600
   /// 崩溃循环保护：该时间窗内内容进程终止超过上限次数则停止自动重载。
@@ -23,6 +25,12 @@ final class WebRenderer: WallpaperRenderer {
 
   let url: URL
   let screenID: String
+  /// 离线网页壁纸包（包含内置场景，在线网页为 nil）。
+  let package: WebWallpaperPackage?
+  /// 当前网页包的 Lively 参数状态（仅离线包存在 LivelyProperties.json 时非 nil）。
+  private(set) var livelyProperties: LivelyPropertiesDocument?
+  /// 持有自定义协议处理器，避免 WebKit 提前释放。
+  private let schemeHandler: WebPackageSchemeHandler?
   private(set) var scale: WallpaperScaleMode
   var volume: Float
   var contentType: SharedWallpaperWindowManager.ContentType { .web }
@@ -54,15 +62,46 @@ final class WebRenderer: WallpaperRenderer {
   private var fullscreenObservation: NSKeyValueObservation?
   private var invalidated = false
 
-  init(url: URL, scale: WallpaperScaleMode, volume: Float, frame: CGRect, screenID: String) {
+  /// 当前是否已冻结（快照视图已覆盖且 WKWebView 已隐藏）。
+  var isFrozen: Bool { snapshotView != nil && webView.isHidden }
+
+  init(
+    url: URL,
+    scale: WallpaperScaleMode,
+    volume: Float,
+    frame: CGRect,
+    screenID: String,
+    package: WebWallpaperPackage? = nil
+  ) {
     self.url = url
     self.scale = scale
     self.volume = volume
     self.screenID = screenID
+    let scene = package == nil ? OfflineScene.from(url: url) : nil
+    let installed = (package == nil && scene == nil) ? WebPackageStore.shared.installedPackage(forURL: url) : nil
+    let resolvedPackage = package ?? scene?.package ?? WebPackageStore.shared.package(forURL: url)
+    self.package = resolvedPackage
+    if let scene {
+      self.livelyProperties = scene.document(screenID: screenID)
+    } else if let resolvedPackage, installed != nil {
+      self.livelyProperties = WebPackageStore.shared.loadDocument(for: resolvedPackage, screenID: screenID)
+    } else {
+      self.livelyProperties = resolvedPackage?.propertiesDocument
+    }
     let config = WKWebViewConfiguration()
     config.mediaTypesRequiringUserActionForPlayback = []
     // 开启 WebKit 原生元素全屏（HTML5 Fullscreen API），否则 YouTube 等站点的全屏按钮无效
     config.preferences.isElementFullscreenEnabled = true
+    if let package = self.package {
+      config.websiteDataStore = .nonPersistent()
+      let allowInline = installed?.allowInlineScripts ?? false
+      let handler = WebPackageSchemeHandler(package: package, allowInlineScripts: allowInline)
+      config.setURLSchemeHandler(handler, forURLScheme: WebWallpaperPackage.scheme)
+      self.schemeHandler = handler
+      dlog("WebRenderer configured for offline package '\(package.id)' (inline=\(allowInline)) on screen \(screenID)")
+    } else {
+      self.schemeHandler = nil
+    }
     webView = WKWebView(frame: frame, configuration: config)
     webView.navigationDelegate = WebNavigationHandler.shared
     webView.uiDelegate = WebNavigationHandler.shared
@@ -73,9 +112,9 @@ final class WebRenderer: WallpaperRenderer {
   }
 
   /// 装好控制脚本后开始加载（首个文档即从正确的音量 / 浏览状态开始），并观察全屏状态。
+  /// 离线壁纸包会先挂载外联拦截规则，再加载入口 URL。
   func load() {
     installUserScripts()
-    webView.load(URLRequest(url: url))
     let sid = screenID
     fullscreenObservation = webView.observe(\.fullscreenState, options: [.new]) { [weak self] observedWebView, _ in
       let state = observedWebView.fullscreenState.rawValue
@@ -83,6 +122,21 @@ final class WebRenderer: WallpaperRenderer {
         dlog("web fullscreen state for screen \(sid): \(state)")
         self?.updateFreeze()
       }
+    }
+    if package != nil {
+      Task { @MainActor [weak self] in
+        guard let self, !self.invalidated else { return }
+        guard let ruleList = await WebPackageSchemeHandler.compileOfflineIsolationRuleList() else {
+          self.handleLoadFailure(URLError(.cannotLoadFromNetwork) as NSError)
+          return
+        }
+        guard !self.invalidated else { return }
+        self.webView.configuration.userContentController.add(ruleList)
+        dlog("loading offline web package \(self.url.absoluteString) on screen \(sid)")
+        self.webView.load(URLRequest(url: self.url))
+      }
+    } else {
+      webView.load(URLRequest(url: url))
     }
   }
 
@@ -123,6 +177,45 @@ final class WebRenderer: WallpaperRenderer {
     webView.pageZoom = scale.webPageZoom
   }
 
+  // MARK: Lively 参数
+
+  /// 更新单个 Lively 参数并立即推送给页面 `window.livelyPropertyListener`。
+  func applyLivelyProperty(name: String, value: LivelyPropertyValue) {
+    guard !invalidated else { return }
+    livelyProperties?.setValue(value, forKey: name)
+    if let props = livelyProperties {
+      if let scene = OfflineScene.from(url: url) {
+        scene.save(document: props, screenID: screenID)
+      } else if let pkg = package, WebPackageStore.shared.installedPackage(forID: pkg.id) != nil {
+        WebPackageStore.shared.saveDocument(props, forID: pkg.id, screenID: screenID)
+      }
+    }
+    let script = LivelyPropertiesDocument.jsCall(name: name, value: value)
+    guard !script.isEmpty else { return }
+    dlog("apply lively property '\(name)' on screen \(screenID)")
+    webView.dv_evaluateJS(script)
+  }
+
+  /// 将全部 Lively 参数恢复为默认值并同步给页面。
+  func resetLivelyProperties() {
+    guard !invalidated, var props = livelyProperties else { return }
+    props.resetToDefaults()
+    if let scene = OfflineScene.from(url: url),
+       let idx = props.properties.firstIndex(where: { $0.key == "hue" }),
+       case .slider(let low, let high, _) = props.properties[idx].kind {
+      props.properties[idx].value = .number(min(high, max(low, scene.defaultHue)))
+      scene.save(document: props, screenID: screenID)
+    } else if let pkg = package, WebPackageStore.shared.installedPackage(forID: pkg.id) != nil {
+      WebPackageStore.shared.saveDocument(props, forID: pkg.id, screenID: screenID)
+    }
+    livelyProperties = props
+    let script = props.jsApplyAllScript()
+    if !script.isEmpty {
+      dlog("reset lively properties on screen \(screenID)")
+      webView.dv_evaluateJS(script)
+    }
+  }
+
   // MARK: 浏览模式
 
   /// 进入 / 退出浏览模式：进入时停止自动重试；退出时关闭可能进行中的全屏媒体呈现。两者都更新滚动条脚本。
@@ -153,6 +246,9 @@ final class WebRenderer: WallpaperRenderer {
     var changed = false
     if isPaused != suspended {
       isPaused = suspended
+      if OfflineScene.from(url: url) != nil {
+        webView.dv_evaluateJS("window.scenePaused = \(suspended); window.setScenePaused?.(window.scenePaused)")
+      }
       webView.setAllMediaPlaybackSuspended(suspended, completionHandler: nil)
       dlog("web media \(suspended ? "suspended" : "resumed") on screen \(screenID)")
       changed = true
@@ -184,7 +280,7 @@ final class WebRenderer: WallpaperRenderer {
     let generation = freezeGeneration
     let sid = screenID
     dlog("schedule web freeze on screen \(sid)")
-    DispatchQueue.main.asyncAfter(deadline: .now() + Self.freezeDelay) { [weak self] in
+    DispatchQueue.main.asyncAfter(deadline: .now() + freezeDelay) { [weak self] in
       guard let self, self.freezeGeneration == generation, self.shouldFreeze, self.snapshotView == nil else { return }
       self.webView.takeSnapshot(with: nil) { [weak self] image, error in
         guard let self, self.freezeGeneration == generation, self.shouldFreeze, self.snapshotView == nil else { return }
@@ -268,6 +364,15 @@ final class WebRenderer: WallpaperRenderer {
     if !isShowingErrorPage { hasLoaded = true }
     if !isShowingErrorPage, let url = webView.url, url.scheme == "http" || url.scheme == "https" {
       cancelRetry(resetAttempts: true)
+    }
+    if OfflineScene.from(url: url) != nil, let props = livelyProperties {
+      OfflineScene.update(webView, values: props.sceneValues, paused: isPaused)
+    } else if let props = livelyProperties {
+      let script = props.jsApplyAllScript()
+      if !script.isEmpty {
+        webView.dv_evaluateJS(script)
+        dlog("applied \(props.properties.count) initial lively property(ies) on screen \(screenID)")
+      }
     }
     applyOutputVolume()
     webView.pageZoom = scale.webPageZoom

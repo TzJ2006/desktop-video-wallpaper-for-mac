@@ -10,10 +10,13 @@ import Foundation
 extension ScreenWallpaperState {
     var hasContent: Bool { contentType != .none }
 
-    /// 显示名：网页取主机名（无则完整网址），文件取文件名；无内容为空串。
+    /// 显示名：离线场景 / 社区网页包显示标题，在线网页取主机名（无则完整网址），文件取文件名；无内容为空串。
     var displayTitle: String {
         guard let url = contentURL, hasContent else { return "" }
-        if contentType == .web { return url.host ?? url.absoluteString }
+        if contentType == .web {
+            if let scene = OfflineScene.from(url: url) { return scene.title }
+            return url.host ?? url.absoluteString
+        }
         return url.lastPathComponent
     }
 

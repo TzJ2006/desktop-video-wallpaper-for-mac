@@ -5,7 +5,7 @@
 # Desktop Video Wallpaper
 
 **免费、开源的 macOS 动态壁纸应用。**
-把视频、图片、GIF 和网页设为 Mac 桌面壁纸 —— 每块屏幕独立设置，完全本地运行。
+把视频、图片、GIF 和网页设为 Mac 桌面壁纸 —— 每块屏幕独立设置，本地文件与内置场景可离线播放。
 
 [![最新版本](https://img.shields.io/github/v/release/TzJ2006/desktop-video-wallpaper-for-mac?label=release)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/latest)
 [![下载量](https://img.shields.io/github/downloads/TzJ2006/desktop-video-wallpaper-for-mac/total)](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases)
@@ -43,7 +43,7 @@
 - 🪟 **Liquid Glass 界面** —— 在 macOS 26 Tahoe 上使用原生液态玻璃，在 macOS 14 / 15 上自动回退；支持浅色与深色外观
 - 🚀 **开机自启动**
 - 🌍 **多语言** —— 简体中文、繁體中文、English、Français、Español
-- 🔒 **隐私优先** —— 沙盒运行，对你选择的文件只有只读权限，完全离线（只有你添加的网页壁纸会联网）
+- 🔒 **隐私优先** —— 沙盒运行，为管理下载可读写你选择的文件和文件夹，本地播放可离线使用。显示精选卡片时会联网加载封面，打开 Wallhaven 时会加载推荐。在线网页壁纸、在线预览、搜索、订阅更新和下载也会联网
 
 <p align="center"><img width="820" alt="Desktop Video Wallpaper 5.0 通用设置：全局静音、开机自启动、外观、语言与屏幕保护程序" src="docs/images/screenshots/general-page.jpg" /></p>
 
@@ -59,7 +59,7 @@
 
 | 版本 | macOS | 机型 |
 | --- | --- | --- |
-| 5.0（最新版） | macOS 14 Sonoma 及以上 | Apple 芯片与 Intel（通用二进制） |
+| 6.0（最新版） | macOS 14 Sonoma 及以上 | Apple 芯片与 Intel（通用二进制） |
 | 4.1（适用于旧系统） | macOS 12.4 及以上 | Apple 芯片与 Intel |
 
 ## 使用方法
@@ -104,9 +104,23 @@ xcodebuild -project "Desktop Video/Desktop Video.xcodeproj" -scheme "Desktop Vid
 
 技术栈：Swift、SwiftUI、AVFoundation、WebKit。贡献说明见 [AGENTS.md](AGENTS.md)。
 
+## 探索
+
+离线体验 **12 款内置动态场景** —— 极光、流体渐变、雨夜玻璃、波浪、云海、流光、星尘、像素夜城、像素营火、时序时钟、水墨与霓虹网格。悬停卡片可触发单实例实时预览，支持按分类和标签筛选，自定义色相、速度、帧率上限与渲染比例，并可在墙纸检查器中随时调参。波浪使用 [Vanta](https://github.com/tengbao/vanta) 和 Three.js（[许可说明](Desktop%20Video/Desktop%20Video/Scenes.bundle/SceneLicenses.txt)）。
+
+内置 **ESO CC BY 4.0 天文延时视频精选快照**（1080p / 4K H.264 MP4），显示卡片时自动加载封面，点击下载时支持断点续传、HTTPS 安全重定向、镜像回退与可选 SHA-256 校验。
+
+在 **Wallhaven** 按排序、分辨率、比例与快捷主题搜索安全分级图片，支持直接下载入库或立即应用。
+
+在 [**订阅**](docs/subscriptions.md) 添加 JSON v1 或 Aerial 在线源（含推荐源一键订阅），离线检索缓存索引并选择视频画质，刷新完全由用户手动触发。
+
+在 **壁纸包** 安全导入社区 Lively `.zip` / `.lively` 压缩包或本地 HTML5/WebGL 文件夹，自动拦截路径穿越、符号链接、可执行文件与外部网络访问；内联 `<script>` 默认禁用，可按包显式确认开启（仍禁止联网）。
+
+可在「探索」顶部或「通用设置」查看托管下载目录占用，安全清理未被壁纸库、历史、队列和当前屏幕引用的下载文件，绝不会触碰用户本地素材。
+
 ## 未来计划
 
-- 接入在线壁纸库
+- 更多精选在线壁纸源
 - 多视频流同时播放的进一步性能优化
 - 视频用法演示
 

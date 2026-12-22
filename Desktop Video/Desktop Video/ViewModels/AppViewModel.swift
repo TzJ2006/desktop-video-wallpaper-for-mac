@@ -16,6 +16,7 @@ final class AppViewModel: ObservableObject {
 /// Sidebar items.
 enum SidebarSelection: Hashable, CaseIterable {
     case wallpaper
+    case discover
     case history
     case general
 }

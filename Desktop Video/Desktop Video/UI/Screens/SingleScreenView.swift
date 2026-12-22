@@ -40,6 +40,9 @@ private struct ScreenInspector: View {
     @StateObject private var volumeDraft = VolumeSliderDraft()
     /// 缩放滑块拖动中的百分比：拖动时只实时预览，松手再持久化。nil 表示未在拖动。
     @State private var zoomDraft: Double?
+    /// 当前离线壁纸包的参数编辑弹层。
+    @State private var showSceneSettings = false
+    @State private var liveDocument = LivelyPropertiesDocument()
 
     var body: some View {
         HStack(alignment: .top, spacing: 20) {
@@ -58,6 +61,10 @@ private struct ScreenInspector: View {
                 if state.hasContent && scaleChoice == .custom && !isFollowing {
                     Divider()
                     zoomRow
+                }
+                if state.contentType == .video && !isFollowing {
+                    Divider()
+                    videoSpeedRow
                 }
                 if state.contentType == .web {
                     Divider()
@@ -86,7 +93,7 @@ private struct ScreenInspector: View {
     /// 内容管理行：文件名 + 连播徽标 + 缩放模式 + 清除（与播放键分开放，避免误点）。
     private var titleRow: some View {
         HStack(spacing: 8) {
-            Text(state.hasContent ? state.displayTitle : L("No wallpaper"))
+            Text(resolvedTitle)
                 .font(.system(size: 13, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -342,20 +349,104 @@ private struct ScreenInspector: View {
         }
     }
 
-    /// 网页浏览模式开关。
-    private var webModeRow: some View {
-        HStack {
-            Text(L("Web Mode"))
+    /// 视频播放倍速选择器（仅视频壁纸且非跟随时显示）。
+    private var videoSpeedRow: some View {
+        HStack(spacing: 10) {
+            Text(L("PlaybackSpeed"))
                 .font(.system(size: 13))
             Spacer()
-            Button(action: toggleBrowseMode) {
-                Label(state.isBrowsing ? L("ExitBrowse") : L("Browse"),
-                      systemImage: state.isBrowsing ? "xmark.circle" : "hand.point.up.left")
+            Picker(L("PlaybackSpeed"), selection: Binding(
+                get: { nearestSupportedRate(state.playbackRate) },
+                set: { newRate in
+                    dlog("user selected playback rate \(newRate) for \(screen.dv_localizedName)")
+                    SharedWallpaperWindowManager.shared.setPlaybackRate(newRate, for: screen)
+                }
+            )) {
+                ForEach(VideoRenderer.supportedPlaybackRates, id: \.self) { rate in
+                    Text(verbatim: Self.formatPlaybackRate(rate)).tag(rate)
+                }
             }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
             .controlSize(.small)
+            .accessibilityLabel(L("PlaybackSpeed"))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+    }
+
+    private func nearestSupportedRate(_ rate: Float) -> Float {
+        VideoRenderer.supportedPlaybackRates.min(by: { abs($0 - rate) < abs($1 - rate) }) ?? 1.0
+    }
+
+    private static func formatPlaybackRate(_ rate: Float) -> String {
+        if rate == floor(rate) {
+            return "\(Int(rate))×"
+        }
+        let formatted = String(format: "%.2f", rate)
+            .replacingOccurrences(of: "0+$", with: "", options: .regularExpression)
+        return "\(formatted)×"
+    }
+
+    /// 网页浏览模式开关；若当前是包含 Lively 参数的离线动态壁纸包，同时提供参数编辑入口。
+    private var webModeRow: some View {
+        let isOfflinePackage = state.contentURL?.scheme?.lowercased() == WebWallpaperPackage.scheme
+        let hasProperties = (SharedWallpaperWindowManager.shared.livelyProperties(forScreenID: state.screenID)?.properties.isEmpty == false)
+        return HStack(spacing: 10) {
+            Text(L(isOfflinePackage ? "OfflineSceneBadge" : "Web Mode"))
+                .font(.system(size: 13))
+            Spacer()
+            if hasProperties {
+                Button {
+                    if let doc = SharedWallpaperWindowManager.shared.livelyProperties(forScreenID: state.screenID) {
+                        liveDocument = doc
+                    }
+                    showSceneSettings = true
+                } label: {
+                    Label(L("Customize"), systemImage: "slider.horizontal.3")
+                }
+                .controlSize(.small)
+                .popover(isPresented: $showSceneSettings, arrowEdge: .bottom) {
+                    LivelyPropertiesPanel(
+                        title: resolvedTitle,
+                        document: $liveDocument,
+                        onChange: { key, value in
+                            SharedWallpaperWindowManager.shared.applyLivelyProperty(
+                                name: key, value: value, forScreenID: state.screenID
+                            )
+                        },
+                        onReset: {
+                            SharedWallpaperWindowManager.shared.resetLivelyProperties(forScreenID: state.screenID)
+                            if let fresh = SharedWallpaperWindowManager.shared.livelyProperties(forScreenID: state.screenID) {
+                                liveDocument = fresh
+                            }
+                        },
+                        localizedLabels: state.contentURL.flatMap(OfflineScene.from(url:)) != nil
+                    )
+                    .frame(width: 340)
+                    .padding(10)
+                }
+            }
+            if !isOfflinePackage {
+                Button(action: toggleBrowseMode) {
+                    Label(state.isBrowsing ? L("ExitBrowse") : L("Browse"),
+                          systemImage: state.isBrowsing ? "xmark.circle" : "hand.point.up.left")
+                }
+                .controlSize(.small)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    private var resolvedTitle: String {
+        guard state.hasContent else { return L("No wallpaper") }
+        if state.contentType == .web, let url = state.contentURL,
+           let installed = WebPackageStore.shared.installedPackage(forURL: url) {
+            return installed.title
+        }
+        return state.displayTitle
     }
 
     // MARK: - 派生状态
