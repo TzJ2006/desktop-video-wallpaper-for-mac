@@ -8,6 +8,11 @@ Release notes for **Desktop Video Wallpaper**, the free, open-source live wallpa
 
 Jump to · 跳转： [6.0](#version-60-2026-12-22) · [5.0](#version-50-2026-12-08) · [4.1](#version-41-2026-03-02) · [4.0](#version-40-2025-09-16) · [3.1](#version-31-2025-06-28) · [3.0](#version-30-2025-06-25) · [2.0](#version-20-2025-04-26) · [1.0](#version-10-2025-03-26)
 
+### Version 6.0 hot-fix 1 (2026-12-23)
+
+- 新增通过 tzj2006/tap 安装 Desktop Video 6.0 的 Homebrew Cask，并在中英文 README 中说明安装、升级和卸载方法
+- Add a Homebrew cask for Desktop Video 6.0 via tzj2006/tap and document installation, upgrades and removal in both READMEs
+
 ### Version 6.0 (2026-12-22)
 
 - 更新中英文 README 截图和 15 秒有声演示，展示作者拍摄的机翼晚霞和雪景，以及在「探索」中预览、调色和应用流体渐变的过程
