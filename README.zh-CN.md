@@ -48,6 +48,19 @@ Desktop Video 使用 Swift 和 SwiftUI 开发，无需账号，不收集使用�
 
 ## 安装
 
+### Homebrew
+
+```sh
+brew install --cask tzj2006/tap/desktop-video
+```
+
+如果 Homebrew 提示需要信任，请先查看 [安装脚本](https://github.com/TzJ2006/homebrew-tap/blob/main/Casks/desktop-video.rb)。确认可信后运行 `brew trust --cask tzj2006/tap/desktop-video`，再重试安装。如果之前手动安装过，请先退出 Desktop Video 并将原应用移出「应用程序」文件夹。
+
+- 升级 · `brew upgrade --cask desktop-video`
+- 卸载 · `brew uninstall --cask desktop-video`
+
+### 手动安装（DMG）
+
 1. 前往 [**Releases**](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/latest) 下载最新的 `.dmg` 安装包。
 2. 打开后把 **Desktop Video** 拖入 **应用程序** 文件夹。
 3. 启动应用。

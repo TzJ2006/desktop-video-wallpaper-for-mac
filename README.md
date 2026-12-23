@@ -48,6 +48,19 @@ Desktop Video is a native Swift and SwiftUI app. Each display has its own wallpa
 
 ## Install
 
+### Homebrew
+
+```sh
+brew install --cask tzj2006/tap/desktop-video
+```
+
+If Homebrew asks for trust, review the [cask](https://github.com/TzJ2006/homebrew-tap/blob/main/Casks/desktop-video.rb) first. If you trust it, run `brew trust --cask tzj2006/tap/desktop-video` and retry. Switching from a manual install? Quit Desktop Video and move the existing app out of Applications first.
+
+- Upgrade · `brew upgrade --cask desktop-video`
+- Uninstall · `brew uninstall --cask desktop-video`
+
+### DMG
+
 1. Download the latest `.dmg` from [**Releases**](https://github.com/TzJ2006/desktop-video-wallpaper-for-mac/releases/latest).
 2. Open it and drag **Desktop Video** into **Applications**.
 3. Launch the app.
